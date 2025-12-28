@@ -97,6 +97,33 @@ const SPP_DESCRIPTION_HTML = `
     </p>
   </div>
 `;
+const BASIC_PACKAGE = {
+  packageName: 'Basic',
+  visibility: {
+    priorityRank: 0,
+    showOnHomepage: false,
+    featured: false
+  },
+  permissions: {
+    showVideo: false,
+    showContact: false,
+    showExactLocation: false
+  }
+};
+
+const PREMIUM_PACKAGE = {
+  packageName: 'Premium',
+  visibility: {
+    priorityRank: 100,
+    showOnHomepage: true,
+    featured: true
+  },
+  permissions: {
+    showVideo: true,
+    showContact: true,
+    showExactLocation: true
+  }
+};
 
 module.exports = {
   users: [
@@ -125,360 +152,484 @@ module.exports = {
       role: 'user'
     }
   ],
+  packages: [
+  {
+    name: 'Basic',
+    description: 'Basic visibility for farmland listings',
+    price: 0,
+    durationDays: 30,
+    isActive: true,
+
+    limits: {
+      maxImages: 3,
+      maxVideos: 0
+    },
+
+    features: {
+      videoAllowed: false,
+      showContact: false,
+      showExactLocation: false,
+      showDocuments: false,
+      analyticsEnabled: false
+    },
+
+    visibility: {
+      priorityRank: 0,
+      showOnHomepage: false,
+      featured: false
+    }
+  },
+
+  {
+    name: 'Premium',
+    description: 'High visibility listing with video, priority ranking, and direct contact',
+    price: 4999,
+    durationDays: 90,
+    isActive: true,
+
+    limits: {
+      maxImages: 10,
+      maxVideos: 1
+    },
+
+    features: {
+      videoAllowed: true,
+      showContact: true,
+      showExactLocation: true,
+      showDocuments: true,
+      analyticsEnabled: true
+    },
+
+    visibility: {
+      priorityRank: 100,
+      showOnHomepage: true,
+      featured: true
+    }
+  }
+],
+
 properties: [
   {
-    title: "Sunny River Farm",
-    slug: "sunny-river-farm-mandya",
+    title: 'Sunny River Farm',
+    slug: 'sunny-river-farm-mandya',
 
     description: SPP_DESCRIPTION_HTML,
 
+    seoTitle: 'Sunny River Farm for Sale in Mandya | Organic Farmland',
+    seoDescription:
+      '2.5 acre organic farmland in Mandya with water source and road access. Ideal for farming and long-term investment.',
+
     price: 8500000,
     area: 2.5,
-    unit: "acre",
+    unit: 'acre',
 
-    address: "Green Valley, Mandya District, Karnataka",
+    address: 'Green Valley, Mandya District, Karnataka',
+
     location: {
-      type: "Point",
+      type: 'Point',
       coordinates: [76.894684, 12.523731]
     },
 
-    listingType: ["featured", "trending"],
-    tags: ["irrigated", "organic"],
-    amenities: ["water", "electricity", "road", "fencing"],
+    masterPlan: {
+      url: 'https://via.placeholder.com/1400x900.png?text=Sunny+River+Farm+Master+Plan'
+    },
 
-    seoTitle: "2.5 Acre Farmland for Sale in Mandya | Sunny River Farm",
-    seoDescription:
-      "Buy 2.5 acre agricultural farmland in Mandya with water, road access and clear documents. Ideal for organic farming and investment.",
+    descriptionFile: {
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+    },
+
+    listingType: ['featured', 'trending'],
 
     highlights: [
-      "Clear title & ownership documents",
-      "Motorable road access",
-      "Reliable year-round water source",
-      "Ideal for organic farming & investment"
+      'Clear title & ownership documents',
+      'Year-round water source',
+      'Motorable road access',
+      'Ideal for organic farming'
     ],
 
     nearby: [
-      { label: "Mandya Town", distance: "8 km" },
-      { label: "NH-275", distance: "3 km" }
+      { label: 'Mandya Town', distance: '8 km' },
+      { label: 'NH-275 Highway', distance: '3 km' }
     ],
 
+    amenities: ['water', 'electricity', 'road', 'fencing'],
+    facilities: ['Farm management support', 'On-site caretaker'],
+    waterSource: ['Borewell', 'Canal'],
+
     legal: {
-      landType: "Agricultural",
+      landType: 'Agricultural',
       documentsClear: true,
       ownershipHistoryYears: 100
     },
 
-    idealFor: ["Farmland Investment", "Organic Farming"],
+    idealFor: ['Organic farming', 'Long-term investment'],
 
-    status: "published",
+    status: 'published',
 
-    images: [
-      {
-        url: "/Farmland-Ownership.jpg",
-        filename: "Farmland-Ownership.jpg",
-        alt: "Sunny River Farm agricultural land in Mandya"
-      }
-    ]
+    images: [{ url: '/Farmland-Ownership.jpg' }],
+
+    videos: [
+      { url: 'https://www.youtube.com/watch?v=example1', provider: 'youtube' }
+    ],
+
+    packageSnapshot: PREMIUM_PACKAGE
   },
 
   {
-    title: "Green Horizon Estate",
-    slug: "green-horizon-estate-chikkaballapur",
+    title: 'Green Horizon Estate',
+    slug: 'green-horizon-estate-chikkaballapur',
 
-    description:
-      "Spacious agricultural land with fertile soil and fenced boundaries.",
+    description: 'Spacious agricultural land with fertile red soil.',
+
+    seoTitle: 'Green Horizon Estate Farmland in Chikkaballapur',
+    seoDescription:
+      '4 acre fertile agricultural land in Chikkaballapur with fencing and borewell.',
 
     price: 12500000,
     area: 4,
-    unit: "acre",
+    unit: 'acre',
 
-    address: "Hillview Panchayat, Chikkaballapur",
+    address: 'Hillview Panchayat, Chikkaballapur',
+
     location: {
-      type: "Point",
+      type: 'Point',
       coordinates: [77.730401, 13.42608]
     },
 
-    listingType: ["featured"],
-    tags: ["fertile-soil"],
-    amenities: ["water", "electricity", "road", "fencing"],
-
-    seoTitle: "4 Acre Agricultural Land for Sale in Chikkaballapur",
-    seoDescription:
-      "Buy 4 acre fertile agricultural land in Chikkaballapur with fencing, water and road access. Suitable for farming and long-term investment.",
-
-    highlights: [
-      "Highly fertile soil",
-      "Fully fenced boundaries",
-      "Electricity available",
-      "Easy road connectivity"
-    ],
-
-    nearby: [
-      { label: "Chikkaballapur Town", distance: "6 km" }
-    ],
-
-    legal: {
-      landType: "Agricultural",
-      documentsClear: true
+    masterPlan: {
+      url: 'https://via.placeholder.com/1400x900.png?text=Green+Horizon+Estate+Master+Plan'
     },
 
-    idealFor: ["Farming", "Investment"],
+    descriptionFile: {
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+    },
 
-    status: "published",
+    listingType: ['featured'],
 
-    images: [
-      {
-        url: "/Farmland-Ownership.jpg",
-        alt: "Green Horizon Estate farmland in Chikkaballapur"
-      }
-    ]
+    highlights: [
+      'Fertile red soil',
+      'Clear boundary fencing',
+      'Good road connectivity'
+    ],
+
+    amenities: ['water', 'road', 'fencing'],
+    facilities: ['Caretaker support'],
+    waterSource: ['Borewell'],
+
+    legal: {
+      landType: 'Agricultural',
+      documentsClear: true,
+      ownershipHistoryYears: 80
+    },
+
+    idealFor: ['Plantation', 'Investment'],
+
+    status: 'published',
+
+    images: [{ url: '/Farmland-Ownership.jpg' }],
+
+    videos: [
+      { url: 'https://www.youtube.com/watch?v=example2', provider: 'youtube' }
+    ],
+
+    packageSnapshot: PREMIUM_PACKAGE
   },
 
   {
-    title: "Hillside Orchard",
-    slug: "hillside-orchard-ananthapur",
+    title: 'Hillside Orchard',
+    slug: 'hillside-orchard-anantapur',
 
-    description:
-      "Established orchard land with natural slope and internal fencing.",
+    description: 'Established orchard land with gentle slope.',
+
+    seoTitle: 'Hillside Orchard Land for Sale in Anantapur',
+    seoDescription:
+      '3.2 acre orchard land in Anantapur with fencing and seasonal water source.',
 
     price: 12000000,
     area: 3.2,
-    unit: "acre",
+    unit: 'acre',
 
-    address: "Hillside Estate, Ananthapur",
+    address: 'Hillside Estate, Anantapur',
+
     location: {
-      type: "Point",
+      type: 'Point',
       coordinates: [77.595406, 14.685564]
     },
 
-    listingType: ["trending"],
-    tags: ["orchard"],
-    amenities: ["water", "fencing"],
-
-    seoTitle: "3.2 Acre Orchard Land for Sale in Ananthapur",
-    seoDescription:
-      "Purchase 3.2 acre orchard land in Ananthapur with fencing and water access. Ideal for plantation and orchard development.",
-
-    highlights: [
-      "Established orchard land",
-      "Natural slope drainage",
-      "Fenced property",
-      "Peaceful surroundings"
-    ],
-
-    legal: {
-      landType: "Agricultural",
-      documentsClear: true
+    masterPlan: {
+      url: 'https://via.placeholder.com/1400x900.png?text=Hillside+Orchard+Master+Plan'
     },
 
-    idealFor: ["Orchard Farming", "Plantation"],
+    descriptionFile: {
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+    },
 
-    status: "published",
+    listingType: ['trending'],
 
-    images: [
-      {
-        url: "/Farmland-Ownership.jpg",
-        alt: "Hillside orchard farmland in Ananthapur"
-      }
-    ]
+    highlights: [
+      'Established fruit orchard',
+      'Natural slope for drainage',
+      'Internal fencing'
+    ],
+
+    amenities: ['fencing'],
+    facilities: ['Maintenance support'],
+    waterSource: ['Rainwater'],
+
+    legal: {
+      landType: 'Agricultural',
+      documentsClear: true,
+      ownershipHistoryYears: 60
+    },
+
+    idealFor: ['Orchard farming'],
+
+    status: 'published',
+
+    images: [{ url: '/Farmland-Ownership.jpg' }],
+
+    packageSnapshot: BASIC_PACKAGE
   },
 
   {
-    title: "Palm Grove Retreat",
-    slug: "palm-grove-retreat-udupi",
+    title: 'Palm Grove Retreat',
+    slug: 'palm-grove-retreat-udupi',
 
-    description:
-      "Coconut plantation with internal roads and electricity.",
+    description: 'Coconut plantation with internal roads.',
+
+    seoTitle: 'Palm Grove Coconut Plantation in Udupi',
+    seoDescription:
+      '3 acre coconut plantation near Udupi with electricity and internal roads.',
 
     price: 9800000,
     area: 3,
-    unit: "acre",
+    unit: 'acre',
 
-    address: "Coastal Belt Road, Udupi",
+    address: 'Coastal Belt Road, Udupi',
+
     location: {
-      type: "Point",
+      type: 'Point',
       coordinates: [74.742142, 13.340881]
     },
 
-    listingType: ["featured", "upcoming"],
-    tags: ["coconut"],
-    amenities: ["water", "electricity", "road"],
-
-    seoTitle: "3 Acre Coconut Plantation for Sale in Udupi",
-    seoDescription:
-      "Buy 3 acre coconut plantation in Udupi with internal roads, electricity and water supply. Ideal for plantation farming.",
-
-    highlights: [
-      "Established coconut plantation",
-      "Internal road network",
-      "Electricity connection",
-      "Coastal climate advantage"
-    ],
-
-    legal: {
-      landType: "Agricultural",
-      documentsClear: true
+    masterPlan: {
+      url: 'https://via.placeholder.com/1400x900.png?text=Palm+Grove+Retreat+Master+Plan'
     },
 
-    idealFor: ["Plantation Farming", "Investment"],
+    descriptionFile: {
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+    },
 
-    status: "published",
+    listingType: ['featured'],
 
-    images: [
-      {
-        url: "/Farmland-Ownership.jpg",
-        alt: "Palm Grove Retreat coconut plantation in Udupi"
-      }
-    ]
+    highlights: [
+      'Established coconut trees',
+      'Electricity connection',
+      'Good internal roads'
+    ],
+
+    amenities: ['water', 'electricity', 'road'],
+    facilities: ['Farm supervision'],
+    waterSource: ['Open well'],
+
+    legal: {
+      landType: 'Agricultural',
+      documentsClear: true,
+      ownershipHistoryYears: 90
+    },
+
+    idealFor: ['Plantation', 'Passive income'],
+
+    status: 'published',
+
+    images: [{ url: '/Farmland-Ownership.jpg' }],
+
+    videos: [
+      { url: 'https://www.youtube.com/watch?v=example3', provider: 'youtube' }
+    ],
+
+    packageSnapshot: PREMIUM_PACKAGE
   },
 
   {
-    title: "Meadow View Acres",
-    slug: "meadow-view-acres-hassan",
+    title: 'Forest Edge Plantation',
+    slug: 'forest-edge-plantation-kadapa',
 
-    description:
-      "Open farmland ideal for organic vegetables and dairy.",
+    description: 'Plantation land bordering reserve forest.',
 
-    price: 7200000,
-    area: 2,
-    unit: "acre",
-
-    address: "Meadow Layout, Hassan",
-    location: {
-      type: "Point",
-      coordinates: [76.102898, 13.009711]
-    },
-
-    listingType: ["upcoming"],
-    tags: ["organic"],
-    amenities: ["water", "road"],
-
-    seoTitle: "2 Acre Organic Farmland for Sale in Hassan",
+    seoTitle: 'Forest Edge Plantation Land in Kadapa',
     seoDescription:
-      "Buy 2 acre organic farmland in Hassan suitable for vegetables and dairy farming with water and road access.",
-
-    highlights: [
-      "Ideal for organic farming",
-      "Open and level land",
-      "Good water availability",
-      "Easy road access"
-    ],
-
-    legal: {
-      landType: "Agricultural",
-      documentsClear: true
-    },
-
-    idealFor: ["Organic Farming", "Dairy Farming"],
-
-    status: "published",
-
-    images: [
-      {
-        url: "/Farmland-Ownership.jpg",
-        alt: "Meadow View Acres organic farmland in Hassan"
-      }
-    ]
-  },
-
-  {
-    title: "Forest Edge Plantation",
-    slug: "forest-edge-plantation-kadapa",
-
-    description:
-      "Plantation land bordering reserve forest with natural water flow.",
+      '5 acre plantation land near forest belt in Kadapa with natural water flow.',
 
     price: 14500000,
     area: 5,
-    unit: "acre",
+    unit: 'acre',
 
-    address: "Forest Border Zone, Kadapa",
+    address: 'Forest Border Zone, Kadapa',
+
     location: {
-      type: "Point",
+      type: 'Point',
       coordinates: [78.822, 14.475]
     },
 
-    listingType: ["featured", "trending"],
-    tags: ["plantation"],
-    amenities: ["water", "fencing"],
-
-    seoTitle: "5 Acre Plantation Land for Sale in Kadapa",
-    seoDescription:
-      "Premium 5 acre plantation land in Kadapa near forest border with natural water flow and fencing.",
-
-    highlights: [
-      "Bordering reserve forest",
-      "Natural water flow",
-      "Large continuous land parcel",
-      "High appreciation potential"
-    ],
-
-    legal: {
-      landType: "Agricultural",
-      documentsClear: true
+    masterPlan: {
+      url: 'https://via.placeholder.com/1400x900.png?text=Forest+Edge+Plantation+Master+Plan'
     },
 
-    idealFor: ["Plantation", "Long-Term Investment"],
+    descriptionFile: {
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+    },
 
-    status: "published",
+    listingType: ['featured', 'trending'],
 
-    images: [
-      {
-        url: "/Farmland-Ownership.jpg",
-        alt: "Forest Edge plantation land in Kadapa"
-      }
-    ]
+    highlights: [
+      'Forest-facing land',
+      'Natural water flow',
+      'High long-term appreciation'
+    ],
+
+    amenities: ['fencing'],
+    facilities: ['Security support'],
+    waterSource: ['Stream'],
+
+    legal: {
+      landType: 'Agricultural',
+      documentsClear: true,
+      ownershipHistoryYears: 120
+    },
+
+    idealFor: ['Plantation', 'Long-term holding'],
+
+    status: 'published',
+
+    images: [{ url: '/Farmland-Ownership.jpg' }],
+
+    videos: [
+      { url: 'https://www.youtube.com/watch?v=example4', provider: 'youtube' }
+    ],
+
+    packageSnapshot: PREMIUM_PACKAGE
   },
 
   {
-    title: "Village Core Farmland",
-    slug: "village-core-farmland-ramanagara",
+    title: 'Canal Side Holdings',
+    slug: 'canal-side-holdings-kurnool',
 
-    description:
-      "Accessible farmland located within village limits.",
+    description: 'Productive farmland adjacent to irrigation canal.',
+
+    seoTitle: 'Canal Side Farmland for Sale in Kurnool',
+    seoDescription:
+      '3.5 acre irrigated farmland in Kurnool next to canal with road access.',
+
+    price: 11000000,
+    area: 3.5,
+    unit: 'acre',
+
+    address: 'Canal Bank, Kurnool',
+
+    location: {
+      type: 'Point',
+      coordinates: [78.0498, 15.824]
+    },
+
+    masterPlan: {
+      url: 'https://via.placeholder.com/1400x900.png?text=Canal+Side+Holdings+Master+Plan'
+    },
+
+    descriptionFile: {
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+    },
+
+    listingType: ['featured'],
+
+    highlights: [
+      'Canal irrigation',
+      'Fertile soil',
+      'Easy road access'
+    ],
+
+    amenities: ['road'],
+    facilities: ['Water management support'],
+    waterSource: ['Canal'],
+
+    legal: {
+      landType: 'Agricultural',
+      documentsClear: true,
+      ownershipHistoryYears: 70
+    },
+
+    idealFor: ['Commercial farming'],
+
+    status: 'published',
+
+    images: [{ url: '/Farmland-Ownership.jpg' }],
+
+    videos: [
+      { url: 'https://www.youtube.com/watch?v=example5', provider: 'youtube' }
+    ],
+
+    packageSnapshot: PREMIUM_PACKAGE
+  },
+
+  {
+    title: 'Village Core Farmland',
+    slug: 'village-core-farmland-ramanagara',
+
+    description: 'Accessible farmland within village limits.',
+
+    seoTitle: 'Village Core Farmland in Ramanagara',
+    seoDescription:
+      '1.8 acre farmland within village limits in Ramanagara with utilities.',
 
     price: 6800000,
     area: 1.8,
-    unit: "acre",
+    unit: 'acre',
 
-    address: "Main Village Street, Ramanagara",
+    address: 'Main Village Street, Ramanagara',
+
     location: {
-      type: "Point",
+      type: 'Point',
       coordinates: [77.28176, 12.72031]
     },
 
-    listingType: ["trending", "upcoming"],
-    tags: ["village"],
-    amenities: ["water", "electricity", "road"],
-
-    seoTitle: "1.8 Acre Farmland for Sale in Ramanagara Village",
-    seoDescription:
-      "Buy 1.8 acre farmland in Ramanagara village with electricity, water and road access. Close to habitation.",
-
-    highlights: [
-      "Located within village limits",
-      "Electricity available",
-      "Motorable road access",
-      "Easy daily maintenance"
-    ],
-
-    legal: {
-      landType: "Agricultural",
-      documentsClear: true
+    masterPlan: {
+      url: 'https://via.placeholder.com/1400x900.png?text=Village+Core+Farmland+Master+Plan'
     },
 
-    idealFor: ["Small Farming", "Weekend Farm"],
+    descriptionFile: {
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+    },
 
-    status: "published",
+    listingType: ['trending'],
 
-    images: [
-      {
-        url: "/Farmland-Ownership.jpg",
-        alt: "Village core farmland in Ramanagara"
-      }
-    ]
+    highlights: [
+      'Inside village limits',
+      'Electricity available',
+      'Good resale potential'
+    ],
+
+    amenities: ['water', 'electricity', 'road'],
+    facilities: ['Local caretaker'],
+    waterSource: ['Borewell'],
+
+    legal: {
+      landType: 'Agricultural',
+      documentsClear: true,
+      ownershipHistoryYears: 50
+    },
+
+    idealFor: ['Small farming', 'Weekend farming'],
+
+    status: 'published',
+
+    images: [{ url: '/Farmland-Ownership.jpg' }],
+
+    packageSnapshot: BASIC_PACKAGE
   }
 ],
+
+
+
 
 
 

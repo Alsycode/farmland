@@ -2,9 +2,12 @@
 const fs = require('fs');
 const path = require('path');
 const Property = require('../models/Property');
-const User = require('../models/User'); // exists in PART 2
-const { validationResult } = require('express-validator');
+const User = require('../models/User'); // 
+const Favorite = require('../models/Favorite');
+//exists in PART 2
 
+const slugify = require('slugify');
+const { validationResult } = require('express-validator');
 /**
  * Helper: remove uploaded files from disk (safe)
  */
@@ -26,45 +29,177 @@ function removeFiles(files = []) {
  * Create a new property/listing
  * - owner is taken from req.user
  */
-exports.createProperty = async (req, res, next) => {
-  try {
-    // validation
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) return res.status(422).json({ ok: false, errors: errors.array() });
-
-    const {
-      title, description, price, area, unit, address, amenities, tags, status, latitude, longitude
-    } = req.body;
-
-    const property = new Property({
-      title,
-      description,
-      price,
-      area: area ? Number(area) : undefined,
-      unit,
-      address,
-      owner: req.user._id,
-      amenities: Array.isArray(amenities) ? amenities : (amenities ? amenities.split(',').map(s => s.trim()) : []),
-      tags: Array.isArray(tags) ? tags : (tags ? tags.split(',').map(s => s.trim()) : []),
-      status: status || 'draft',
-      location: (latitude && longitude) ? { type: 'Point', coordinates: [Number(longitude), Number(latitude)] } : undefined
-    });
-
-    // attach any uploaded files (multer sets req.files)
-    if (req.files && req.files.length) {
-      property.images = req.files.map((f) => ({
-        url: `/uploads/listings/${f.filename}`,
-        filename: f.filename
-      }));
-    }
-
-    await property.save();
-
-    return res.status(201).json({ ok: true, property });
-  } catch (err) {
-    return next(err);
+exports.createProperty = async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ ok: false, errors: errors.array() });
   }
+
+  const {
+    title,
+    description,
+    price,
+    area,
+    unit,
+    address,
+    status,
+
+    /* ===== SEO ===== */
+    seoTitle,
+    seoDescription,
+    highlights,
+    idealFor,
+    nearby,
+
+    /* ===== CLASSIFICATION ===== */
+    amenities,
+    facilities,
+    tags,
+
+    /* ===== LAND / LEGAL ===== */
+    landType,
+    documentsClear,
+    ownershipHistoryYears,
+
+    /* ===== STRUCTURED ===== */
+    waterSource,
+    roadType,
+    electricityAvailability,
+    facing,
+
+    /* ===== LOCATION ===== */
+    latitude,
+    longitude
+  } = req.body;
+
+  /* ================= SLUG ================= */
+
+  const baseSlug = slugify(title, { lower: true, strict: true });
+  let slug = baseSlug;
+  let count = 1;
+
+  while (await Property.exists({ slug })) {
+    slug = `${baseSlug}-${count++}`;
+  }
+
+  /* ================= PUBLISH GUARD ================= */
+
+  if (status === 'published' && (!seoTitle || !seoDescription)) {
+    return res.status(400).json({
+      ok: false,
+      message: 'SEO title and description are required to publish'
+    });
+  }
+
+  /* ================= CREATE PROPERTY ================= */
+
+  const property = new Property({
+    title,
+    slug,
+
+    description,
+    price,
+    area: area ? Number(area) : undefined,
+    unit,
+    address,
+
+    owner: req.user._id,
+
+    /* ===== SEO ===== */
+    seoTitle,
+    seoDescription,
+    highlights: normalizeArray(highlights),
+    idealFor: normalizeArray(idealFor),
+    nearby: normalizeNearby(nearby),
+
+    /* ===== CLASSIFICATION ===== */
+    amenities: normalizeArray(amenities),
+    facilities: normalizeArray(facilities),
+    tags: normalizeArray(tags),
+
+    /* ===== LEGAL ===== */
+    legal: {
+      landType,
+      documentsClear: documentsClear === 'true' || documentsClear === true,
+      ownershipHistoryYears: ownershipHistoryYears
+        ? Number(ownershipHistoryYears)
+        : undefined
+    },
+
+    /* ===== STRUCTURED ===== */
+    waterSource: normalizeArray(waterSource),
+    roadType,
+    electricityAvailability:
+      electricityAvailability === 'true' || electricityAvailability === true,
+    facing,
+
+    status: status || 'draft',
+
+    location:
+      latitude && longitude
+        ? {
+            type: 'Point',
+            coordinates: [Number(longitude), Number(latitude)]
+          }
+        : undefined
+  });
+
+  /* ================= FILES ================= */
+
+  if (req.files?.length) {
+    req.files.forEach((f) => {
+      if (f.fieldname === 'images') {
+        property.images.push({
+          url: `/uploads/listings/${f.filename}`,
+          filename: f.filename,
+          alt: `${title} agricultural land`
+        });
+      }
+
+      if (f.fieldname === 'masterPlan') {
+        property.masterPlan = {
+          url: `/uploads/master-plans/${f.filename}`
+        };
+      }
+
+      if (f.fieldname === 'descriptionFile') {
+        property.descriptionFile = {
+          url: `/uploads/brochures/${f.filename}`
+        };
+      }
+    });
+  }
+
+  await property.save();
+
+  return res.status(201).json({ ok: true, property });
 };
+
+/* ================= HELPERS ================= */
+
+function normalizeArray(input) {
+  if (!input) return [];
+  if (Array.isArray(input)) return input.map((s) => s.trim());
+  return input.split(',').map((s) => s.trim());
+}
+
+function normalizeNearby(input) {
+  if (!input) return [];
+  if (Array.isArray(input)) return input;
+
+  /**
+   * Expected format:
+   * "Mandya Town|8 km, NH-275|3 km"
+   */
+  return input.split(',').map((item) => {
+    const [label, distance] = item.split('|');
+    return {
+      label: label?.trim(),
+      distance: distance?.trim()
+    };
+  });
+} 
+
 
 /**
  * Get single property by id (increment view optionally)
@@ -144,6 +279,9 @@ exports.getProperty = async (req, res, next) => {
 //     return next(err);
 //   }
 // };
+
+
+
 exports.listProperties = async (req, res, next) => {
   try {
     const {
@@ -161,9 +299,7 @@ exports.listProperties = async (req, res, next) => {
     } = req.query;
 
     /* ================= BASE FILTER ================= */
-    const filters = {
-      status: 'published'
-    };
+    const filters = { status: 'published' };
 
     /* ================= TEXT SEARCH ================= */
     const searchTerms = [];
@@ -179,7 +315,6 @@ exports.listProperties = async (req, res, next) => {
       const types = Array.isArray(listingType)
         ? listingType
         : String(listingType).split(',');
-
       filters.listingType = { $in: types };
     }
 
@@ -188,7 +323,6 @@ exports.listProperties = async (req, res, next) => {
       const list = Array.isArray(amenities)
         ? amenities
         : String(amenities).split(',');
-
       filters.amenities = { $all: list };
     }
 
@@ -228,6 +362,37 @@ exports.listProperties = async (req, res, next) => {
       Property.countDocuments(filters)
     ]);
 
+    const plainItems = items.map(p => p.toObject());
+
+    /* ================= GUEST USER ================= */
+    if (!req.user) {
+      return res.json({
+        ok: true,
+        meta: {
+          page: pageNum,
+          perPage,
+          total,
+          totalPages: Math.ceil(total / perPage)
+        },
+        items: plainItems
+      });
+    }
+
+    /* ================= LOGGED-IN USER (FAVORITES) ================= */
+
+    const favorites = await Favorite.find({ user: req.user._id })
+      .select('property')
+      .lean();
+
+    const favSet = new Set(
+      favorites.map(f => f.property.toString())
+    );
+
+    const itemsWithFavorites = plainItems.map(p => ({
+      ...p,
+      isFavorited: favSet.has(p._id.toString())
+    }));
+
     return res.json({
       ok: true,
       meta: {
@@ -236,12 +401,13 @@ exports.listProperties = async (req, res, next) => {
         total,
         totalPages: Math.ceil(total / perPage)
       },
-      items
+      items: itemsWithFavorites
     });
   } catch (err) {
     return next(err);
   }
 };
+
 /**
  * Update property by id.
  * - Only owner, manager, or admin can update. (Enforced by route RBAC)

@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
 const { body, param, query } = require('express-validator');
-
+const optionalAuth = require("../middleware/optionalAuth")
 const asyncHandler = require('../middleware/asyncHandler');
 const { validate } = require('../middleware/validation');
 const { authenticate, requireRole } = require('../middleware/authMiddleware');
@@ -64,13 +64,38 @@ const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } }); // 5M
 router.post(
   '/',
   authenticate,
+
   [
-    body('title').isLength({ min: 3 }).withMessage('Title must be at least 3 chars'),
-    body('description').isLength({ min: 10 }).withMessage('Description must be at least 10 chars'),
-    body('price').isNumeric().withMessage('Price is required and numeric'),
+    body('title')
+      .isLength({ min: 3 })
+      .withMessage('Title must be at least 3 characters'),
+
+    body('description')
+      .isLength({ min: 50 })
+      .withMessage('Description must be at least 50 characters'),
+
+    body('price')
+      .isNumeric()
+      .withMessage('Price is required and must be numeric'),
+
+    body('seoTitle')
+      .isLength({ min: 10, max: 60 })
+      .withMessage('SEO title must be 10–60 characters'),
+
+    body('seoDescription')
+      .isLength({ min: 50, max: 160 })
+      .withMessage('SEO description must be 50–160 characters'),
+
+    body('status')
+      .optional()
+      .isIn(['draft', 'published'])
+      .withMessage('Invalid status'),
+
     validate
   ],
+
   upload.array('images', 6),
+
   asyncHandler(createProperty)
 );
 
@@ -98,6 +123,7 @@ router.get(
 // List properties (public, with filters)
 router.get(
   '/',
+  optionalAuth, // 👈 key line
   [
     query('page').optional().isInt({ min: 1 }).toInt(),
     query('limit').optional().isInt({ min: 1 }).toInt(),

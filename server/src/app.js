@@ -22,6 +22,7 @@ const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const routes = require('./routes');
 const blogRoutes = require('./routes/blogRoutes');
 const propertyRoutes = require("./routes/propertyRoutes") 
+const packageRoutes = require("./routes/packageRoutes")
 function createApp() {
   const app = express();
 
@@ -80,6 +81,7 @@ app.use(cors({
   app.use('/api', routes);
 app.use('/api/blogs', blogRoutes);
 app.use('/api/properties', propertyRoutes);
+app.use('/api/packages', packageRoutes);
   // Root redirect
   app.get('/', (req, res) => res.redirect('/api/healthz'));
 

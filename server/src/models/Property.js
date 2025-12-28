@@ -6,7 +6,7 @@ const mongoose = require('mongoose');
 const GeoSchema = new mongoose.Schema(
   {
     type: { type: String, enum: ['Point'], default: 'Point' },
-    coordinates: { type: [Number], index: '2dsphere' } // [lng, lat]
+    coordinates: { type: [Number], index: '2dsphere' }
   },
   { _id: false }
 );
@@ -30,6 +30,16 @@ const PropertySchema = new mongoose.Schema(
 
     description: { type: String, required: true, trim: true },
 
+    /* ===== FILE-BASED CONTENT ===== */
+
+    masterPlan: {
+      url: { type: String, trim: true } // image URL (jpg/png/webp)
+    },
+
+    descriptionFile: {
+      url: { type: String, trim: true } // PDF brochure / legal description
+    },
+
     price: { type: Number, required: true },
     area: { type: Number },
     unit: { type: String, default: 'acre' },
@@ -49,7 +59,7 @@ const PropertySchema = new mongoose.Schema(
       {
         url: { type: String, required: true },
         filename: { type: String },
-        alt: { type: String }, // SEO image alt text
+        alt: { type: String },
         uploadedAt: { type: Date, default: Date.now }
       }
     ],
@@ -58,13 +68,10 @@ const PropertySchema = new mongoose.Schema(
 
     amenities: [{ type: String }],
 
+    facilities: [{ type: String }], // NEW (similar to amenities)
+
     listingType: {
-      type: [
-        {
-          type: String,
-          enum: ['trending', 'featured', 'upcoming']
-        }
-      ],
+      type: [{ type: String, enum: ['trending', 'featured', 'upcoming'] }],
       default: [],
       index: true
     },
@@ -87,20 +94,11 @@ const PropertySchema = new mongoose.Schema(
       maxlength: 160
     },
 
-    canonicalUrl: {
-      type: String,
-      trim: true
-    },
+    canonicalUrl: { type: String, trim: true },
 
-    /* ===== SEO SUPPORT FIELDS ===== */
+    /* ===== SEO SUPPORT ===== */
 
-    highlights: [
-      {
-        type: String,
-        trim: true,
-        maxlength: 120
-      }
-    ],
+    highlights: [{ type: String, trim: true, maxlength: 120 }],
 
     nearby: [
       {
@@ -110,22 +108,19 @@ const PropertySchema = new mongoose.Schema(
     ],
 
     legal: {
-      landType: { type: String, trim: true }, // Agricultural / NA / Converted
+      landType: { type: String, trim: true },
       documentsClear: { type: Boolean, default: false },
       ownershipHistoryYears: { type: Number }
     },
 
-    idealFor: [
-      {
-        type: String,
-        trim: true
-      }
-    ],
+    idealFor: [{ type: String, trim: true }],
 
-    /* ===== OPTIONAL STRUCTURED DATA ===== */
+    /* ===== STRUCTURED LAND DATA ===== */
 
     facing: { type: String, trim: true },
+
     waterSource: [{ type: String, trim: true }],
+
     roadType: { type: String, trim: true },
     electricityAvailability: { type: Boolean },
 
@@ -147,9 +142,6 @@ const PropertySchema = new mongoose.Schema(
 
 /* ================= INDEXES ================= */
 
-/**
- * Full-text search
- */
 PropertySchema.index({
   title: 'text',
   description: 'text',
@@ -159,10 +151,6 @@ PropertySchema.index({
   seoDescription: 'text'
 });
 
-/**
- * Geo queries
- */
 PropertySchema.index({ location: '2dsphere' });
 
-const Property = mongoose.model('Property', PropertySchema);
-module.exports = Property;
+module.exports = mongoose.model('Property', PropertySchema);
