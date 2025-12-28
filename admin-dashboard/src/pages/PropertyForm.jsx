@@ -1,13 +1,14 @@
-// path: src/pages/PropertyForm.jsx
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import propertyService from '../services/propertyService';
 import ImagePreviewList from '../components/ImagePreviewList';
 
 export default function PropertyForm() {
-  const { id } = useParams(); // if present -> edit mode
+  const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = Boolean(id);
+
+  /* ================= CORE ================= */
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -18,36 +19,189 @@ export default function PropertyForm() {
   const [status, setStatus] = useState('draft');
   const [tags, setTags] = useState('');
   const [amenities, setAmenities] = useState('');
+
+  /* ================= SEO ================= */
+
+  const [seoTitle, setSeoTitle] = useState('');
+  const [seoDescription, setSeoDescription] = useState('');
+
+  /* ================= EXTRA ================= */
+
+  const [highlights, setHighlights] = useState('');
+  const [idealFor, setIdealFor] = useState('');
+
+  const [landType, setLandType] = useState('');
+  const [documentsClear, setDocumentsClear] = useState(false);
+  const [ownershipHistoryYears, setOwnershipHistoryYears] = useState('');
+
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+
+  /* ================= PACKAGE ================= */
+
+  const [packages, setPackages] = useState([]);
+  const [selectedPackage, setSelectedPackage] = useState(null);
+
+  /* ================= MEDIA ================= */
+
   const [existingImages, setExistingImages] = useState([]);
   const [newImages, setNewImages] = useState([]);
+  const [videoUrl, setVideoUrl] = useState('');
   const fileRef = useRef();
+
+  /* ================= UI ================= */
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    if (isEdit) load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  /* ================= LOAD PACKAGES ================= */
 
-  async function load() {
+  useEffect(() => {
+    async function loadPackages() {
+      try {
+        const res = await propertyService.getPackages();
+        setPackages(res.packages || []);
+      } catch {
+        setError('Failed to load packages');
+      }
+    }
+
+    loadPackages();
+  }, []);
+
+  /* ================= LOAD EDIT ================= */
+
+  useEffect(() => {
+    if (isEdit) loadProperty();
+    // eslint-disable-next-line
+  }, [id, packages.length]);
+
+  async function loadProperty() {
     setLoading(true);
     try {
       const res = await propertyService.get(id);
+      const p = res.property;
+
+      setTitle(p.title || '');
+      setDescription(p.description || '');
+      setPrice(p.price || '');
+      setArea(p.area || '');
+      setUnit(p.unit || 'acre');
+      setAddress(p.address || '');
+      setStatus(p.status || 'draft');
+      setTags((p.tags || []).join(','));
+      setAmenities((p.amenities || []).join(','));
+
+      setSeoTitle(p.seoTitle || '');
+      setSeoDescription(p.seoDescription || '');
+
+      setHighlights((p.highlights || []).join(','));
+      setIdealFor((p.idealFor || []).join(','));
+
+      setLandType(p.legal?.landType || '');
+      setDocumentsClear(Boolean(p.legal?.documentsClear));
+      setOwnershipHistoryYears(p.legal?.ownershipHistoryYears || '');
+
+      setLatitude(p.location?.coordinates?.[1] || '');
+      setLongitude(p.location?.coordinates?.[0] || '');
+
+      setExistingImages(p.images || []);
+      setVideoUrl(p.videos?.[0]?.url || '');
+
+      if (p.packageSnapshot?.packageId) {
+        const pkg = packages.find(
+          x => x._id === p.packageSnapshot.packageId
+        );
+        setSelectedPackage(pkg || null);
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to load property');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /* ================= IMAGE HANDLING ================= */
+
+  function onSelectFiles(e) {
+    if (!selectedPackage) return;
+
+    const max = selectedPackage.limits.maxImages;
+    const total = existingImages.length + newImages.length;
+    const incoming = Array.from(e.target.files || []);
+
+    const allowed = incoming.slice(0, max - total);
+
+    if (allowed.length < incoming.length) {
+      setError(`Image limit reached for ${selectedPackage.name} package`);
+    }
+
+    setNewImages(s => [...s, ...allowed]);
+    fileRef.current.value = '';
+  }
+
+  function removeNewImageAt(idx) {
+    setNewImages(s => s.filter((_, i) => i !== idx));
+  }
+
+  function removeExistingImageAt(idx) {
+    setExistingImages(s => s.filter((_, i) => i !== idx));
+  }
+
+  /* ================= SUBMIT ================= */
+
+  async function submit(e) {
+    e.preventDefault();
+    setError(null);
+
+    if (!selectedPackage) {
+      setError('Please select a package');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const fd = new FormData();
+
+      fd.append('packageId', selectedPackage._id);
+
+      fd.append('title', title);
+      fd.append('description', description);
+      fd.append('price', price);
+      fd.append('area', area);
+      fd.append('unit', unit);
+      fd.append('address', address);
+      fd.append('status', status);
+
+      fd.append('tags', tags);
+      fd.append('amenities', amenities);
+
+      fd.append('seoTitle', seoTitle);
+      fd.append('seoDescription', seoDescription);
+
+      fd.append('highlights', highlights);
+      fd.append('idealFor', idealFor);
+
+      fd.append('landType', landType);
+      fd.append('documentsClear', documentsClear);
+      fd.append('ownershipHistoryYears', ownershipHistoryYears);
+
+      fd.append('latitude', latitude);
+      fd.append('longitude', longitude);
+
+      if (videoUrl) fd.append('videoUrl', videoUrl);
+
+      newImages.forEach(f => fd.append('images', f));
+
+      const res = isEdit
+        ? await propertyService.update(id, fd)
+        : await propertyService.create(fd);
+
       if (res.ok) {
-        const p = res.property;
-        setTitle(p.title || '');
-        setDescription(p.description || '');
-        setPrice(p.price || '');
-        setArea(p.area || '');
-        setUnit(p.unit || 'acre');
-        setAddress(p.address || '');
-        setStatus(p.status || 'draft');
-        setTags((p.tags || []).join(','));
-        setAmenities((p.amenities || []).join(','));
-        setExistingImages(p.images || []);
+        navigate(`/properties/${res.property._id}`);
       } else {
-        setError(res.error || 'Failed to load property');
+        setError(res.error || 'Save failed');
       }
     } catch (err) {
       setError(err.message || 'Network error');
@@ -56,72 +210,17 @@ export default function PropertyForm() {
     }
   }
 
-  function onSelectFiles(e) {
-    const files = Array.from(e.target.files || []);
-    setNewImages((s) => [...s, ...files]);
-    fileRef.current.value = '';
-  }
-
-  function removeNewImageAt(idx) {
-    setNewImages((s) => s.filter((_, i) => i !== idx));
-  }
-
-  function removeExistingImageAt(idx) {
-    setExistingImages((s) => s.filter((_, i) => i !== idx));
-  }
-
-  async function submit(e) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      const fd = new FormData();
-      fd.append('title', title);
-      fd.append('description', description);
-      fd.append('price', price);
-      fd.append('area', area);
-      fd.append('unit', unit);
-      fd.append('address', address);
-      fd.append('status', status);
-      fd.append('tags', tags);
-      fd.append('amenities', amenities);
-      newImages.forEach((file) => fd.append('images', file));
-
-      const res = isEdit
-        ? await propertyService.update(id, fd)
-        : await propertyService.create(fd);
-
-      if (res.ok) {
-        const propId = res.property?._id || (isEdit ? id : null);
-        navigate(propId ? `/properties/${propId}` : '/properties');
-      } else {
-        setError(res.error || 'Save failed');
-      }
-    } catch (err) {
-      setError(err?.response?.data?.error || err.message || 'Network error');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  /* ================= neumorphism helpers ================= */
+  /* ================= UI HELPERS ================= */
 
   const card =
-    "bg-[#1e2229] rounded-2xl p-6 " +
-    "shadow-[6px_6px_12px_#14161a,-6px_-6px_12px_#242a32]";
-
+    "bg-[#1e2229] rounded-2xl p-6 shadow-[6px_6px_12px_#14161a,-6px_-6px_12px_#242a32]";
   const inset =
-    "bg-[#1e2229] rounded-xl px-4 py-3 text-gray-200 " +
-    "shadow-[inset_4px_4px_8px_#14161a,inset_-4px_-4px_8px_#242a32] " +
-    "focus:outline-none";
-
+    "bg-[#1e2229] rounded-xl px-4 py-3 text-gray-200 shadow-[inset_4px_4px_8px_#14161a,inset_-4px_-4px_8px_#242a32]";
   const label = "text-xs text-gray-400 mb-1 block";
-
   const actionBtn =
-    "px-4 py-2 rounded-xl text-sm font-medium transition " +
-    "shadow-[4px_4px_8px_#14161a,-4px_-4px_8px_#242a32] " +
-    "active:shadow-[inset_4px_4px_8px_#14161a,inset_-4px_-4px_8px_#242a32]";
+    "px-4 py-2 rounded-xl text-sm font-medium transition shadow-[4px_4px_8px_#14161a,-4px_-4px_8px_#242a32]";
+
+  /* ================= RENDER ================= */
 
   return (
     <div className="text-gray-200 space-y-6">
@@ -130,147 +229,131 @@ export default function PropertyForm() {
       </h2>
 
       <form onSubmit={submit} className={card + " space-y-6"}>
-        {/* Title */}
+
+        {/* PACKAGE */}
         <div>
-          <label className={label}>Title</label>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+          <label className={label}>Listing Package</label>
+          <select
             className={inset + " w-full"}
+            value={selectedPackage?._id || ''}
+            onChange={(e) =>
+              setSelectedPackage(
+                packages.find(p => p._id === e.target.value) || null
+              )
+            }
             required
-          />
-        </div>
+          >
+            <option value="">Select package</option>
+            {packages.map(pkg => (
+              <option key={pkg._id} value={pkg._id}>
+                {pkg.name} ({pkg.durationDays} days)
+              </option>
+            ))}
+          </select>
 
-        {/* Description */}
-        <div>
-          <label className={label}>Description</label>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={6}
-            className={inset + " w-full resize-none"}
-            required
-          />
-        </div>
-
-        {/* Price / Area / Unit */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className={label}>Price (INR)</label>
-            <input
-              type="number"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              className={inset + " w-full"}
-              required
-            />
-          </div>
-          <div>
-            <label className={label}>Area</label>
-            <input
-              type="number"
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              className={inset + " w-full"}
-            />
-          </div>
-          <div>
-            <label className={label}>Unit</label>
-            <input
-              value={unit}
-              onChange={(e) => setUnit(e.target.value)}
-              className={inset + " w-full"}
-            />
-          </div>
-        </div>
-
-        {/* Address */}
-        <div>
-          <label className={label}>Address</label>
-          <input
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            className={inset + " w-full"}
-          />
-        </div>
-
-        {/* Status / Tags / Amenities */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className={label}>Status</label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className={inset + " w-full"}
-            >
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
-            </select>
-          </div>
-          <div>
-            <label className={label}>Tags</label>
-            <input
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              className={inset + " w-full"}
-            />
-          </div>
-          <div>
-            <label className={label}>Amenities</label>
-            <input
-              value={amenities}
-              onChange={(e) => setAmenities(e.target.value)}
-              className={inset + " w-full"}
-            />
-          </div>
-        </div>
-
-        {/* Existing images */}
-        <div>
-          <label className={label}>Existing images</label>
-          {existingImages.length ? (
-            <ImagePreviewList images={existingImages} onRemove={removeExistingImageAt} />
-          ) : (
-            <div className="text-gray-500 text-sm">No existing images</div>
+          {selectedPackage && (
+            <p className="text-xs text-gray-400 mt-1">
+              Max images: {selectedPackage.limits.maxImages} •
+              Video: {selectedPackage.features.videoAllowed ? ' Yes' : ' No'}
+            </p>
           )}
         </div>
 
-        {/* New images */}
+        <Input label="Title" value={title} onChange={setTitle} />
+        <Textarea label="Description" value={description} onChange={setDescription} />
+
+        <Input label="SEO Title" value={seoTitle} onChange={setSeoTitle} />
+        <Textarea
+          label="SEO Description"
+          rows={3}
+          value={seoDescription}
+          onChange={setSeoDescription}
+        />
+
+        <div className="grid grid-cols-3 gap-4">
+          <Input label="Price" value={price} onChange={setPrice} type="number" />
+          <Input label="Area" value={area} onChange={setArea} />
+          <Input label="Unit" value={unit} onChange={setUnit} />
+        </div>
+
+        <Input label="Address" value={address} onChange={setAddress} />
+        <Input label="Tags" value={tags} onChange={setTags} />
+        <Input label="Amenities" value={amenities} onChange={setAmenities} />
+
+        <Input label="Highlights" value={highlights} onChange={setHighlights} />
+        <Input label="Ideal For" value={idealFor} onChange={setIdealFor} />
+
+        <Input label="Land Type" value={landType} onChange={setLandType} />
+        <Input
+          label="Ownership History (years)"
+          value={ownershipHistoryYears}
+          onChange={setOwnershipHistoryYears}
+        />
+
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={documentsClear}
+            onChange={e => setDocumentsClear(e.target.checked)}
+          />
+          Documents Clear
+        </label>
+
+        <div className="grid grid-cols-2 gap-4">
+          <Input label="Latitude" value={latitude} onChange={setLatitude} />
+          <Input label="Longitude" value={longitude} onChange={setLongitude} />
+        </div>
+
+        {/* IMAGES */}
         <div>
-          <label className={label}>Add images</label>
+          <label className={label}>Images</label>
+
+          {existingImages.length > 0 && (
+            <ImagePreviewList
+              images={existingImages}
+              onRemove={removeExistingImageAt}
+            />
+          )}
+
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
             multiple
+            disabled={
+              selectedPackage &&
+              existingImages.length + newImages.length >=
+                selectedPackage.limits.maxImages
+            }
             onChange={onSelectFiles}
-            className="text-sm text-gray-400"
           />
+
           {newImages.length > 0 && (
-            <div className="mt-3">
-              <div className="text-xs text-gray-400 mb-2">
-                New images (uploaded on save)
-              </div>
-              <ImagePreviewList images={newImages} onRemove={removeNewImageAt} />
-            </div>
+            <ImagePreviewList
+              images={newImages}
+              onRemove={removeNewImageAt}
+            />
           )}
         </div>
 
+        {/* VIDEO */}
+        {selectedPackage?.features.videoAllowed && (
+          <Input
+            label="Video URL (YouTube / Vimeo)"
+            value={videoUrl}
+            onChange={setVideoUrl}
+          />
+        )}
+
         {error && <div className="text-red-400 text-sm">{error}</div>}
 
-        {/* Actions */}
-        <div className="flex gap-3 pt-2">
-          <button
-            disabled={loading}
-            className={actionBtn + " text-indigo-400"}
-          >
+        <div className="flex gap-3">
+          <button disabled={loading} className={actionBtn}>
             {loading ? 'Saving…' : 'Save'}
           </button>
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className={actionBtn + " text-gray-300"}
+            className={actionBtn}
           >
             Cancel
           </button>
@@ -278,4 +361,34 @@ export default function PropertyForm() {
       </form>
     </div>
   );
+
+  /* ================= SUB COMPONENTS ================= */
+
+  function Input({ label: lbl, value, onChange, type = 'text' }) {
+    return (
+      <div>
+        <label className={label}>{lbl}</label>
+        <input
+          type={type}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          className={inset + ' w-full'}
+        />
+      </div>
+    );
+  }
+
+  function Textarea({ label: lbl, value, onChange, rows = 4 }) {
+    return (
+      <div>
+        <label className={label}>{lbl}</label>
+        <textarea
+          rows={rows}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          className={inset + ' w-full resize-none'}
+        />
+      </div>
+    );
+  }
 }

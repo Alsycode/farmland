@@ -139,9 +139,17 @@ export default function Home() {
           </motion.div>
 
           {/* Visual block (same as About) */}
-          <div className="lg:col-span-6 relative">
-            <div className="rounded-3xl overflow-hidden bg-[#dfe6d2] aspect-[4/3]" />
-          </div>
+         <div className="lg:col-span-6 relative">
+  <div
+    className="
+      rounded-3xl overflow-hidden
+      bg-[url('/Farmland-Ownership.jpg')]  /* path from public/ */
+      bg-cover bg-center bg-no-repeat
+      aspect-[4/3]
+    "
+  />
+</div>
+
         </section>
 
         {/* ================= PROPERTY SECTIONS ================= */}

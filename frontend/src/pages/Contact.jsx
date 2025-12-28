@@ -44,27 +44,32 @@ export default function Contact() {
 
   const inputClass = `
     w-full px-4 py-3 rounded-xl text-sm
-    bg-[#eef4ee] text-green-900 placeholder-green-700
-    shadow-[inset_2px_2px_4px_#cfd8cf,inset_-2px_-2px_4px_#ffffff]
+    bg-[#eef2df]
+    text-[#2f3a2f]
+    placeholder-[#6b7a5e]
+    shadow-[inset_3px_3px_6px_rgba(163,175,147,0.45)]
     focus:outline-none
   `;
 
   return (
-    <section className="bg-[#eef4ee] py-20">
+    <section className="bg-[#eef2df] py-20">
       <div className="max-w-6xl mx-auto px-4">
 
-        <div className="
-          grid grid-cols-1 lg:grid-cols-2 gap-8
-          bg-[#eef4ee] rounded-3xl p-8
-          shadow-[8px_8px_16px_#cfd8cf,-8px_-8px_16px_#ffffff]
-        ">
+        <div
+          className="
+            grid grid-cols-1 lg:grid-cols-2 gap-10
+            bg-[#eef2df] rounded-3xl p-8
+            border border-[#d7decf]
+            shadow-[8px_8px_16px_rgba(163,175,147,0.55)]
+          "
+        >
 
-          {/* ================= LEFT : NEUMORPHIC FORM ================= */}
+          {/* ================= LEFT : FORM ================= */}
           <div>
-            <h2 className="text-xl font-semibold text-green-900">
+            <h2 className="text-xl font-semibold text-[#2f3a2f]">
               Get in Touch
             </h2>
-            <p className="text-sm text-green-700 mt-2">
+            <p className="text-sm text-[#6b7a5e] mt-2">
               Tell us briefly what your question is about. The more details you
               share, the easier it is for us to help you.
             </p>
@@ -106,15 +111,15 @@ export default function Contact() {
                 className={inputClass}
               />
 
-              <label className="flex items-start gap-2 text-xs text-green-700">
-                <input type="checkbox" required className="mt-1 accent-green-600" />
+              <label className="flex items-start gap-2 text-xs text-[#6b7a5e]">
+                <input type="checkbox" required className="mt-1 accent-[#5a6f4d]" />
                 I agree that my data will be processed for responding to my request.
               </label>
 
               {status && (
                 <div
                   className={`text-sm ${
-                    status.ok ? 'text-green-700' : 'text-red-600'
+                    status.ok ? 'text-[#5a6f4d]' : 'text-red-600'
                   }`}
                 >
                   {status.msg}
@@ -124,10 +129,10 @@ export default function Contact() {
               <button
                 disabled={loading}
                 className="
-                  w-full py-3 rounded-xl text-sm font-medium text-white
-                  bg-green-600
-                  shadow-[3px_3px_6px_#9fbfa2,-3px_-3px_6px_#dff1e2]
-                  hover:bg-green-700
+                  w-full py-3 rounded-xl text-sm font-semibold text-white
+                  bg-[#5a6f4d]
+                  shadow-[6px_6px_14px_rgba(90,111,77,0.45)]
+                  hover:bg-[#4f6244]
                   disabled:opacity-60
                 "
               >
@@ -136,14 +141,14 @@ export default function Contact() {
             </form>
           </div>
 
-          {/* ================= RIGHT : CONTACT INFO (UNCHANGED) ================= */}
-          <div className="flex flex-col space-y-6 h-full">
+          {/* ================= RIGHT : CONTACT INFO ================= */}
+          <div className="flex flex-col space-y-8 h-full">
             <div>
-              <h3 className="text-lg font-semibold text-green-900">
-                Prefer a Direct approach
+              <h3 className="text-lg font-semibold text-[#2f3a2f]">
+                Prefer a direct approach
               </h3>
 
-              <div className="mt-4 space-y-3 text-sm text-green-800">
+              <div className="mt-4 space-y-3 text-sm text-[#6b7a5e]">
                 <div className="flex items-center gap-3">
                   <Phone size={16} />
                   <span>+46 00 00 00 10</span>
@@ -162,30 +167,38 @@ export default function Contact() {
             </div>
 
             {/* MAP CARD */}
-            <div className="relative rounded-2xl overflow-hidden bg-green-100 flex-1">
+            <div className="relative rounded-2xl overflow-hidden bg-[#dfe5cf] flex-1">
               <div className="absolute inset-0 bg-[url('/map.webp')] bg-cover opacity-30" />
 
-              <div className="
-                absolute bottom-4 left-4 bg-[#eef4ee]
-                rounded-xl p-4 shadow
-                max-w-[260px]
-              ">
-                <h4 className="font-semibold text-green-900 text-sm">
+              <div
+                className="
+                  absolute bottom-4 left-4
+                  bg-[#eef2df]
+                  rounded-xl p-4
+                  border border-[#d7decf]
+                  shadow-[4px_4px_10px_rgba(163,175,147,0.55)]
+                  max-w-[260px]
+                "
+              >
+                <h4 className="font-semibold text-[#2f3a2f] text-sm">
                   Visit our office
                 </h4>
 
-                <div className="flex items-start gap-2 mt-2 text-xs text-green-700">
+                <div className="flex items-start gap-2 mt-2 text-xs text-[#6b7a5e]">
                   <MapPin size={14} />
                   <span>Brunnsparken, 123 43, Göteborg.</span>
                 </div>
 
-                <button className="
-                  mt-3 flex items-center gap-2
-                  text-xs font-medium text-green-900
-                  border border-green-300
-                  rounded-full px-3 py-1.5
-                  hover:bg-green-100 transition
-                ">
+                <button
+                  className="
+                    mt-3 flex items-center gap-2
+                    text-xs font-medium text-[#2f3a2f]
+                    border border-[#d7decf]
+                    rounded-full px-3 py-1.5
+                    hover:bg-[#eef2df]
+                    transition
+                  "
+                >
                   Get Directions
                   <ArrowRight size={14} />
                 </button>

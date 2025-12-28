@@ -37,11 +37,15 @@ function update(id, formData) {
 function remove(id) {
   return api.delete(`/properties/${id}`).then(res => res.data);
 }
+function getPackages() {
+  return api.get('/packages').then(res => res.data);
+}
 
 export default {
   list,
   get,
   create,
   update,
-  remove
+  remove,
+  getPackages // ✅ REQUIRED
 };

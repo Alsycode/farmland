@@ -43,9 +43,10 @@ export default function About() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 relative">
-            <div className="rounded-3xl overflow-hidden bg-[#dfe6d2] aspect-[4/3]" />
-          </div>
+       <div className="lg:col-span-6 relative">
+  <div className="rounded-3xl overflow-hidden aspect-[4/3] bg-[url('/about.png')] bg-cover bg-center bg-no-repeat" />
+</div>
+
         </section>
 
         {/* ================= ABOUT CONTENT ================= */}

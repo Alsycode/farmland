@@ -133,7 +133,7 @@ const TERMS_HTML = `
 
   <div class="section">
     <p class="closing">
-      By using myFarmalnd Pvt. Ltd., you acknowledge and agree to these terms
+      By using myFarmland Pvt. Ltd., you acknowledge and agree to these terms
       and conditions.
     </p>
   </div>
@@ -141,7 +141,7 @@ const TERMS_HTML = `
 
 export default function TermsAndConditions() {
   return (
-    <div className="bg-[#eef4ee]">
+    <div className="bg-[#eef2df]">
       {/* HERO */}
       <section
         className="relative h-[260px] flex items-end"
@@ -153,10 +153,10 @@ export default function TermsAndConditions() {
       >
         <div className="absolute inset-0 bg-black/45" />
         <div className="relative max-w-7xl mx-auto px-6 pb-10">
-          <p className="text-sm uppercase tracking-[0.2em] text-green-100/80">
+          <p className="text-sm uppercase tracking-[0.2em] text-[#eef2df]/80">
             Legal Information
           </p>
-          <h1 className="mt-2 text-4xl font-semibold text-white">
+          <h1 className="mt-2 text-4xl font-semibold text-[#eef2df]">
             Terms & Conditions
           </h1>
         </div>
@@ -167,22 +167,22 @@ export default function TermsAndConditions() {
         <div className="max-w-5xl mx-auto px-4">
           <div
             className="
-              bg-[#eef4ee] rounded-3xl p-8 md:p-12
-              shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff]
-              border border-green-100/70
+              bg-[#eef2df] rounded-3xl p-8 md:p-12
+              shadow-[6px_6px_14px_rgba(163,175,147,0.6)]
+              border border-[#6b7a5e]/30
             "
           >
             {/* Top meta row */}
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-green-200/50">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#6b7a5e]/20">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-green-600">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#3f4f3f]">
                   myFarmland Pvt. Ltd.
                 </p>
-                <p className="mt-1 text-sm text-green-700/80">
+                <p className="mt-1 text-sm text-[#6b7a5e]">
                   Last updated: 18 December 2025
                 </p>
               </div>
-              <span className="inline-flex items-center rounded-full border border-green-200/80 px-3 py-1 text-xs font-medium text-green-800 bg-white/40">
+              <span className="inline-flex items-center rounded-full border border-[#6b7a5e]/50 px-3 py-1 text-xs font-medium text-[#3f4f3f] bg-[#eef2df] shadow-[3px_3px_6px_rgba(163,175,147,0.3)]">
                 Legal · Terms of Use
               </span>
             </div>
@@ -190,15 +190,15 @@ export default function TermsAndConditions() {
             {/* Styled legal content */}
             <div
               className="
-                prose prose-green max-w-none space-y-0
+                prose prose-slate max-w-none space-y-0
                 [&_.section]:mb-8 [&_.section]:last:mb-0
-                [&_.section-title]:text-2xl [&_.section-title]:font-bold [&_.section-title]:text-green-900 [&_.section-title]:mb-4 [&_.section-title]:mt-0
-                [&_.divider]:h-px [&_.divider]:w-full [&_.divider]:bg-gradient-to-r [&_.divider]:from-transparent [&_.divider]:via-green-200/50 [&_.divider]:to-transparent [&_.divider]:my-6
-                [&_.content]:text-lg [&_.content]:leading-relaxed [&_.content]:text-green-800 [&_.content]:mb-4 [&_.content]:last:mb-0
+                [&_.section-title]:text-2xl [&_.section-title]:font-bold [&_.section-title]:text-[#2f3a2f] [&_.section-title]:mb-4 [&_.section-title]:mt-0
+                [&_.divider]:h-px [&_.divider]:w-full [&_.divider]:bg-gradient-to-r [&_.divider]:from-transparent [&_.divider]:via-[#6b7a5e]/30 [&_.divider]:to-transparent [&_.divider]:my-6
+                [&_.content]:text-lg [&_.content]:leading-relaxed [&_.content]:text-[#3f4f3f] [&_.content]:mb-4 [&_.content]:last:mb-0
                 [&_.content-list]:space-y-3 [&_.content-list]:mt-0 [&_.content-list]:mb-0
-                [&_.content-list_li]:text-lg [&_.content-list_li]:text-green-800 [&_.content-list_li]:leading-relaxed [&_.content-list_li]:before:mr-3 [&_.content-list_li]:before:content-['•'] [&_.content-list_li]:before:text-green-600
-                [&_.intro]:text-lg [&_.intro]:font-medium [&_.intro]:text-green-800 [&_.intro]:mb-8
-                [&_.closing]:mt-12 [&_.closing]:pt-8 [&_.closing]:text-lg [&_.closing]:font-semibold [&_.closing]:text-green-900 [&_.closing]:border-t [&_.closing]:border-green-200/50
+                [&_.content-list_li]:text-lg [&_.content-list_li]:text-[#3f4f3f] [&_.content-list_li]:leading-relaxed [&_.content-list_li]:before:mr-3 [&_.content-list_li]:before:content-['•'] [&_.content-list_li]:before:text-[#6b7a5e]
+                [&_.intro]:text-lg [&_.intro]:font-medium [&_.intro]:text-[#3f4f3f] [&_.intro]:mb-8
+                [&_.closing]:mt-12 [&_.closing]:pt-8 [&_.closing]:text-lg [&_.closing]:font-semibold [&_.closing]:text-[#2f3a2f] [&_.closing]:border-t [&_.closing]:border-[#6b7a5e]/20
               "
             >
               <div dangerouslySetInnerHTML={{ __html: TERMS_HTML }} />

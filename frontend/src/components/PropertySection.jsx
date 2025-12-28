@@ -34,19 +34,39 @@ const gridStagger = {
 
 export default function PropertySection({ title, link, items, loading, error }) {
   return (
-    <section className="space-y-8">
+    <section className="space-y-12">
 
       {/* ================= HEADER ================= */}
       <motion.div
-        className="flex justify-between items-center"
+        className="
+          flex flex-col items-center
+          text-center
+          gap-4
+        "
         variants={headerStagger}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true }}
       >
+        {/* subtle divider */}
+        <motion.span
+          variants={fadeUp}
+          className="
+            w-12 h-[2px]
+            bg-[#6b7a5e]
+            rounded-full
+          "
+        />
+
         <motion.h2
           variants={fadeUp}
-          className="text-3xl font-medium"
+          className="
+            text-3xl
+            md:text-4xl
+            font-medium
+            text-[#0f2f2a]
+            tracking-tight
+          "
         >
           {title}
         </motion.h2>
@@ -55,14 +75,15 @@ export default function PropertySection({ title, link, items, loading, error }) 
           <Link
             to={link}
             className="
-              text-sm
-              font-medium
+              inline-flex items-center gap-2
+              text-sm font-medium
               text-[#6b7a5e]
               hover:text-[#5a6f4d]
               transition
             "
           >
-            View all →
+            View all
+            <span className="text-base leading-none">→</span>
           </Link>
         </motion.div>
       </motion.div>
@@ -76,15 +97,15 @@ export default function PropertySection({ title, link, items, loading, error }) 
         "
       >
         {loading ? (
-          <div className="py-12 text-[#6b7a5e]">
+          <div className="py-12 text-center text-[#6b7a5e]">
             Loading…
           </div>
         ) : error ? (
-          <div className="py-12 text-red-600">
+          <div className="py-12 text-center text-red-600">
             {error}
           </div>
         ) : items.length === 0 ? (
-          <div className="py-12 text-[#6b7a5e]">
+          <div className="py-12 text-center text-[#6b7a5e]">
             No properties available
           </div>
         ) : (

@@ -18,17 +18,12 @@ export default function Search() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  /* ================= FIXED PARAM BUILDER ================= */
-
   function buildParams() {
     const params = { page, limit };
-
     if (q) params.q = q;
 
     Object.entries(filters).forEach(([key, value]) => {
       if (!value) return;
-
-      // 🔑 CRITICAL FIX: serialize arrays
       if (Array.isArray(value)) {
         if (value.length) params[key] = value.join(',');
       } else {
@@ -39,12 +34,9 @@ export default function Search() {
     return params;
   }
 
-  /* ================= FETCH ================= */
-
   async function fetchList() {
     setLoading(true);
     setError(null);
-
     try {
       const res = await propertyService.list(buildParams());
       setItems(res.items || []);
@@ -61,12 +53,52 @@ export default function Search() {
     // eslint-disable-next-line
   }, [page, filters, q]);
 
+  /* ================= SKELETON COMPONENT ================= */
+  const PropertySkeleton = () => (
+    <div className="rounded-2xl overflow-hidden bg-[#eef2df] shadow-[6px_6px_14px_rgba(163,175,147,0.55)] animate-pulse">
+      {/* Image */}
+      <div className="aspect-[4/3] bg-[#d7decf]/60" />
+
+      {/* Content */}
+      <div className="p-6 space-y-4">
+        <div className="h-7 w-4/5 bg-[#d7decf]/70 rounded-lg" />
+        <div className="h-5 w-3/5 bg-[#d7decf]/50 rounded" />
+        <div className="space-y-2">
+          <div className="h-4 w-full bg-[#d7decf]/40 rounded" />
+          <div className="h-4 w-11/12 bg-[#d7decf]/40 rounded" />
+          <div className="h-4 w-9/12 bg-[#d7decf]/40 rounded" />
+        </div>
+
+        <div className="flex justify-between items-center pt-4">
+          <div className="h-9 w-36 bg-[#d7decf]/70 rounded-xl" />
+          <div className="h-10 w-24 bg-[#5a6f4d]/30 rounded-xl" />
+        </div>
+      </div>
+    </div>
+  );
+
+  const ListViewSkeleton = () => (
+    <div className="flex gap-6 p-6 rounded-2xl bg-[#eef2df] shadow-[6px_6px_14px_rgba(163,175,147,0.55)] animate-pulse">
+      <div className="w-56 h-40 bg-[#d7decf]/60 rounded-xl flex-shrink-0" />
+      <div className="flex-1 space-y-4">
+        <div className="h-8 w-3/4 bg-[#d7decf]/70 rounded-lg" />
+        <div className="h-6 w-1/2 bg-[#d7decf]/50 rounded" />
+        <div className="space-y-2">
+          <div className="h-4 w-full bg-[#d7decf]/40 rounded" />
+          <div className="h-4 w-full bg-[#d7decf]/40 rounded" />
+          <div className="h-4 w-5/6 bg-[#d7decf]/40 rounded" />
+        </div>
+        <div className="h-10 w-28 bg-[#5a6f4d]/30 rounded-xl self-start mt-4" />
+      </div>
+    </div>
+  );
+
   return (
-    <div className="bg-[#eef4ee] min-h-screen">
+    <div className="bg-[#eef2df] min-h-screen">
       <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-4 gap-8">
 
-        {/* FILTERS */}
-        <div>
+        {/* FILTERS SIDEBAR */}
+        <div className="lg:sticky lg:top-24 h-fit">
           <FiltersSidebar
             initialFilters={filters}
             onApply={(f) => {
@@ -80,9 +112,16 @@ export default function Search() {
           />
         </div>
 
-        {/* RESULTS */}
+        {/* MAIN RESULTS AREA */}
         <div className="lg:col-span-3 space-y-6">
-          <div className="flex flex-wrap gap-4 items-center justify-between">
+          {/* TOP BAR: Search + View Toggle */}
+          <div
+            className="
+              p-5 rounded-3xl bg-[#eef2df]
+              shadow-[6px_6px_14px_rgba(163,175,147,0.6)]
+              flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between
+            "
+          >
             <SearchForm
               initialQuery={q}
               onSearch={(v) => {
@@ -91,54 +130,97 @@ export default function Search() {
               }}
             />
 
-            <div className="flex gap-2">
-              {['grid', 'list'].map(v => (
+            <div className="flex gap-3">
+              {['grid', 'list'].map((v) => (
                 <button
                   key={v}
                   onClick={() => setView(v)}
                   className={`
-                    px-4 py-2 rounded-xl text-sm
+                    px-5 py-2.5 rounded-xl text-sm font-medium capitalize transition-all
                     ${view === v
-                      ? 'bg-green-600 text-white'
-                      : 'bg-[#eef4ee] text-green-800'}
-                    shadow-[2px_2px_4px_#cfd8cf,-2px_-2px_4px_#ffffff]
+                      ? 'bg-[#5a6f4d] text-white shadow-[6px_6px_14px_rgba(90,111,77,0.45)]'
+                      : 'bg-[#eef2df] text-[#3f4f3f] shadow-[4px_4px_10px_rgba(163,175,147,0.55)]'
+                    }
                   `}
                 >
-                  {v.charAt(0).toUpperCase() + v.slice(1)}
+                  {v}
                 </button>
               ))}
             </div>
           </div>
 
+          {/* RESULTS CARD */}
           <div
             className="
-              bg-[#eef4ee] p-6 rounded-3xl
-              shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff]
+              rounded-3xl bg-[#eef2df]
+              shadow-[6px_6px_14px_rgba(163,175,147,0.6)]
+              overflow-hidden
             "
           >
-            {loading ? (
-              <div className="text-green-700">Loading properties…</div>
-            ) : error ? (
-              <div className="text-red-600">{error}</div>
-            ) : (
-              <>
-                <PropertyList items={items} view={view} />
+            <div className="p-8">
+              {loading ? (
+                <div className="space-y-8">
+                  {/* Responsive skeleton based on current view */}
+                  {view === 'grid' ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {[...Array(6)].map((_, i) => (
+                        <PropertySkeleton key={i} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-6">
+                      {[...Array(6)].map((_, i) => (
+                        <ListViewSkeleton key={i} />
+                      ))}
+                    </div>
+                  )}
 
-                <div className="mt-6 flex justify-between items-center text-sm text-green-700">
-                  <span>
-                    Page {meta.page} of {meta.totalPages} — {meta.total} results
-                  </span>
-                  <Pagination
-                    page={meta.page}
-                    totalPages={meta.totalPages}
-                    onPageChange={(p) => setPage(p)}
-                  />
+                  {/* Pagination Skeleton */}
+                  <div className="mt-10 flex flex-col sm:flex-row justify-between items-center gap-6">
+                    <div className="h-5 w-72 bg-[#d7decf]/50 rounded-lg animate-pulse" />
+                    <div className="flex gap-3">
+                      {[...Array(5)].map((_, i) => (
+                        <div key={i} className="h-10 w-10 bg-[#d7decf]/60 rounded-xl animate-pulse" />
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </>
-            )}
+              ) : error ? (
+                <p className="text-center text-red-600 font-medium">{error}</p>
+              ) : items.length === 0 ? (
+                <p className="text-center text-[#6b7a5e] text-lg">No properties found.</p>
+              ) : (
+                <>
+                  <PropertyList items={items} view={view} />
+
+                  <div className="mt-10 flex flex-col sm:flex-row justify-between items-center gap-4 text-[#3f4f3f]">
+                    <span className="text-sm">
+                      Page <strong>{meta.page}</strong> of <strong>{meta.totalPages}</strong> —{' '}
+                      <strong>{meta.total}</strong> results
+                    </span>
+                    <Pagination
+                      page={meta.page}
+                      totalPages={meta.totalPages}
+                      onPageChange={(p) => setPage(p)}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Global pulse animation */}
+      <style jsx>{`
+        @keyframes pulse {
+          0%, 100% { opacity: 0.5; }
+          50% { opacity: 0.8; }
+        }
+        .animate-pulse {
+          animation: pulse 2s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 }

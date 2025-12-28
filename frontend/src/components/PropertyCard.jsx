@@ -1,106 +1,165 @@
-// path: src/components/PropertyCard.jsx
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Heart, Building2, MapPin } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import favoriteService from "../services/favoriteService";
 
-/* ================= CARD REVEAL ================= */
+/* ================= MOTION ================= */
 
 const cardReveal = {
   hidden: { y: 28, opacity: 0 },
   visible: {
     y: 0,
     opacity: 1,
-    transition: {
-      duration: 0.45,
-      ease: [0.22, 1, 0.36, 1]
-    }
+    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
   }
 };
 
 export default function PropertyCard({ property }) {
-  const image =
-    property.images?.[0]?.url || "/Farmland-Ownership.jpg";
+  const image = property.images?.[0]?.url || "/Farmland-Ownership.jpg";
+
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  // Only relevant when user exists
+  const [favorited, setFavorited] = useState(
+    Boolean(property.isFavorited)
+  );
+
+  const [loadingFav, setLoadingFav] = useState(false);
+
+  /* ================= FAVORITE HANDLER ================= */
+
+  async function handleFavorite(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!user) return;
+
+    if (loadingFav) return;
+
+    setLoadingFav(true);
+    try {
+      const res = await favoriteService.toggle(property._id);
+      if (res?.ok) {
+        setFavorited(res.favorited);
+      }
+    } catch (err) {
+      console.error("Favorite toggle failed", err);
+    } finally {
+      setLoadingFav(false);
+    }
+  }
 
   return (
     <motion.div
       variants={cardReveal}
       className="
         relative group
-        bg-white rounded-3xl
-        border border-[#e6ece6]
-        transition-all duration-300
+        rounded-[28px]
+        overflow-hidden
+        bg-[#0b1518]
+        text-white
+        shadow-lg
+        transition-transform duration-300
         hover:-translate-y-1
       "
     >
-      {/* Accent border (top-right like reference) */}
-      <span className="absolute top-0 right-0 w-10 h-10 border-t-4 border-r-4 border-[#1f4d46] rounded-tr-3xl pointer-events-none" />
-
-      {/* ================= IMAGE ================= */}
-      <div className="relative h-[200px] rounded-t-3xl overflow-hidden">
+      {/* IMAGE */}
+      <div className="relative h-[320px]">
         <img
           src={image}
           alt={property.title}
           className="w-full h-full object-cover"
         />
 
-        {/* Wishlist */}
-        <button
-          className="
-            absolute top-3 right-3
-            w-9 h-9 rounded-xl
-            bg-white
-            flex items-center justify-center
-            border border-[#e6ece6]
-          "
-        >
-          <Heart size={16} className="text-[#1f4d46]" />
-        </button>
+        {/* OVERLAY */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
 
-        {/* Featured badge */}
+        {/* ❤️ FAVORITE — ONLY IF LOGGED IN */}
+        {user && (
+          <button
+            onClick={handleFavorite}
+            disabled={loadingFav}
+            className="
+              absolute top-4 right-4
+              w-9 h-9 rounded-xl
+              bg-white/90 backdrop-blur
+              flex items-center justify-center
+              shadow-sm
+            "
+          >
+            <Heart
+              size={16}
+              className={
+                favorited
+                  ? "fill-red-500 text-red-500"
+                  : "text-[#0f2f2a]"
+              }
+            />
+          </button>
+        )}
+
+        {/* FEATURED */}
         {property.listingType?.includes("featured") && (
-          <span className="absolute top-3 left-3 bg-[#1f4d46] text-white text-xs font-medium px-3 py-1 rounded-full">
+          <span className="
+            absolute top-4 left-4
+            px-3 py-1 rounded-full
+            text-xs font-medium
+            bg-white/15 border border-white/25
+            backdrop-blur
+          ">
             Featured
           </span>
         )}
+
+        {/* TITLE + PRICE */}
+        <div className="absolute bottom-24 left-0 right-0 px-5 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-lg font-semibold leading-snug line-clamp-2">
+              <Link to={`/properties/${property._id}`}>
+                {property.title}
+              </Link>
+            </h3>
+
+            <div className="shrink-0 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">
+              ₹{formatPrice(property.price)}
+            </div>
+          </div>
+
+          <div className="space-y-1 text-xs text-white/80">
+            <div className="flex items-start gap-1.5">
+              <MapPin size={14} className="mt-0.5" />
+              <span className="line-clamp-2">{property.address}</span>
+            </div>
+
+            {property.developer && (
+              <div className="flex items-center gap-1.5">
+                <Building2 size={14} />
+                <span>{property.developer}</span>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* ================= CONTENT ================= */}
-      <div className="p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-[#0f2f2a] leading-snug">
-          <Link to={`/properties/${property._id}`}>
-            {property.title}
-          </Link>
-        </h3>
-
-        <div className="space-y-2 text-sm text-[#4b6b63]">
-          <div className="flex items-start gap-2">
-            <MapPin size={16} className="mt-0.5" />
-            <span>{property.address}</span>
-          </div>
-
-          {property.developer && (
-            <div className="flex items-center gap-2">
-              <Building2 size={16} />
-              <span>{property.developer}</span>
-            </div>
-          )}
-        </div>
-
-        <div className="pt-3">
-          <div className="text-2xl font-bold text-[#0f2f2a]">
-            ₹{formatPrice(property.price)}
-            <span className="text-sm font-medium text-[#4b6b63] ml-1">
-              onwards
-            </span>
-          </div>
-        </div>
-
-        {property.area && (
-          <div className="pt-1 text-sm text-[#4b6b63]">
-            🌱 Project Area — {property.area} {property.unit || "Acre"}
-          </div>
-        )}
+      {/* CTA */}
+      <div className="px-5 pb-4 pt-3">
+        <Link
+          to={`/properties/${property._id}`}
+          className="
+            block w-full
+            text-center text-sm font-medium
+            rounded-full
+            bg-white text-[#0f2f2a]
+            py-2.5
+            hover:bg-[#f3f5f0]
+            transition-colors
+          "
+        >
+          View details
+        </Link>
       </div>
     </motion.div>
   );
