@@ -1,7 +1,7 @@
 // src/components/SearchForm.jsx
-import React, { useState } from 'react';
+import React, { useState } from "react";
 
-export default function SearchForm({ initialQuery = '', onSearch }) {
+export default function SearchForm({ initialQuery = "", onSearch }) {
   const [value, setValue] = useState(initialQuery);
 
   function handleSubmit(e) {
@@ -12,15 +12,22 @@ export default function SearchForm({ initialQuery = '', onSearch }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-center gap-3 w-full max-w-xl"
+      className="
+        flex w-full max-w-xl items-center gap-3
+      "
     >
-      {/* Neumorphic search input */}
+      {/* INPUT — forest green material card */}
       <div
         className="
-          flex-1 rounded-3xl
-          bg-[#eef4ee]
-          shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff]
-          flex items-center px-4
+          flex-1
+          rounded-2xl
+          bg-white
+          px-5 py-3
+          border border-[#1d533f]/20
+          shadow-sm
+          focus-within:ring-2
+          focus-within:ring-[#1d533f]/30
+          transition
         "
       >
         <input
@@ -29,24 +36,32 @@ export default function SearchForm({ initialQuery = '', onSearch }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className="
-            w-full bg-transparent outline-none
-            text-green-900 placeholder:text-green-500
-            py-2.5
+            w-full
+            bg-transparent
+            outline-none
+            text-sm
+            text-gray-800
+            placeholder:text-gray-400
           "
         />
       </div>
 
-      {/* Neumorphic search button */}
+      {/* CTA — matches navbar / footer accent */}
       <button
         type="submit"
         className="
-          px-5 py-2.5 rounded-3xl
-          bg-[#eef4ee] text-green-800 font-medium
-          shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff]
-          hover:shadow-[3px_3px_6px_#cfd8cf,-3px_-3px_6px_#ffffff]
-          active:shadow-inner
-          border border-green-200
-          whitespace-nowrap
+          shrink-0
+          rounded-2xl
+          bg-[#1d533f]
+          px-6 py-3
+          text-sm font-medium
+          text-white
+          shadow-sm
+          hover:bg-[#174332]
+          focus:outline-none
+          focus:ring-2
+          focus:ring-[#1d533f]/40
+          transition
         "
       >
         Search

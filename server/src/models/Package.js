@@ -1,3 +1,5 @@
+// src/models/Package.js
+
 const mongoose = require('mongoose');
 
 /* ================= PACKAGE ================= */
@@ -10,7 +12,7 @@ const PackageSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      unique: true // Basic / Premium
+      unique: true // e.g., 'Basic', 'Premium'
     },
 
     description: {
@@ -20,13 +22,14 @@ const PackageSchema = new mongoose.Schema(
 
     price: {
       type: Number,
-      required: true
+      required: true,
+      min: 0
     },
 
     durationDays: {
       type: Number,
-      required: true
-      // example: 30, 90, 180
+      required: true,
+      min: 1
     },
 
     isActive: {
@@ -40,59 +43,42 @@ const PackageSchema = new mongoose.Schema(
       maxImages: {
         type: Number,
         required: true,
+        min: 1,
         default: 3
-      },
-
-      maxVideos: {
-        type: Number,
-        default: 0
       }
+      // maxVideos removed — now controlled via permissions.showVideo
     },
 
-    /* ===== FEATURES ===== */
+    /* ===== PERMISSIONS (what the user is allowed to do) ===== */
 
-    features: {
-      videoAllowed: {
+    permissions: {
+      showVideo: {
         type: Boolean,
         default: false
       },
-
       showContact: {
         type: Boolean,
         default: false
       },
-
       showExactLocation: {
         type: Boolean,
         default: false
-      },
-
-      showDocuments: {
-        type: Boolean,
-        default: false
-      },
-
-      analyticsEnabled: {
-        type: Boolean,
-        default: false
       }
+      // Removed showDocuments, analyticsEnabled — can be added later if needed
     },
 
-    /* ===== VISIBILITY ===== */
+    /* ===== VISIBILITY (how the listing appears on the site) ===== */
 
     visibility: {
       priorityRank: {
         type: Number,
         default: 0
-        // 0 = normal
-        // 100 = premium
+        // Higher = appears higher in search/results
       },
-
       showOnHomepage: {
         type: Boolean,
         default: false
       },
-
       featured: {
         type: Boolean,
         default: false
@@ -106,5 +92,6 @@ const PackageSchema = new mongoose.Schema(
 
 PackageSchema.index({ name: 1 });
 PackageSchema.index({ isActive: 1 });
+PackageSchema.index({ 'visibility.priorityRank': -1 }); // for sorting
 
 module.exports = mongoose.model('Package', PackageSchema);

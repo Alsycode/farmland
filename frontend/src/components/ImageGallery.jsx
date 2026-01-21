@@ -10,7 +10,7 @@ export default function ImageGallery({ media = [] }) {
   const [idx, setIdx] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const item = media[idx];
-
+console.log("item",item)
   if (!media.length) {
     return <div className="h-64 bg-gray-100 flex items-center justify-center text-gray-400">No images/videos</div>;
   }
@@ -24,7 +24,7 @@ export default function ImageGallery({ media = [] }) {
       <div className="relative">
         <div className="w-full h-80 bg-black/5 flex items-center justify-center overflow-hidden rounded">
           {item.type === 'video' ? (
-            <VideoPlayer src={item.url} poster={item.thumbnail} />
+            <VideoPlayer src={item.url} s />
           ) : (
             <img src={item.url} alt={item.filename || `media-${idx}`} className="w-full h-full object-cover" onClick={openFull} style={{ cursor: 'zoom-in' }} />
           )}

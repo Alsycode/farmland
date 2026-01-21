@@ -1,8 +1,8 @@
-// 🌿 Neumorphic Navbar — earthy shadows only (white highlights removed)
+// 🌿 Forest / Emerald Navbar — Material + Organic Minimalism
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Phone, User } from "lucide-react";
 
 export default function Navbar() {
   const { user, loading, logout } = useAuth();
@@ -12,45 +12,30 @@ export default function Navbar() {
   if (loading) return null;
 
   const navLink =
-    "block py-2 text-[#3f4f3f] hover:text-[#2f3a2f] font-medium";
+    "text-sm font-medium text-white/90 hover:text-white transition";
 
   return (
-    <header className="sticky top-0 z-40 bg-[#eef2df]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-
+    <header className="fixed top-0 z-50 w-full">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* MAIN BAR */}
         <div
           className="
-            mt-4 h-16 flex items-center justify-between
-            rounded-2xl px-5
-            bg-[#eef2df]
-            shadow-[6px_6px_14px_rgba(163,175,147,0.6)]
+            mt-4 h-16
+            flex items-center justify-between
+            rounded-2xl px-6
+            bg-[#1d533f]
+            shadow-lg
           "
         >
           {/* LOGO */}
-          <Link to="/" className="flex items-center gap-3">
-            <div
-              className="
-                w-10 h-10 rounded-full
-                flex items-center justify-center
-                bg-[#eef2df]
-                shadow-[inset_3px_3px_6px_rgba(163,175,147,0.55)]
-              "
-            >
-              🌿
-            </div>
-            <div>
-              <div className="font-semibold leading-tight text-[#2f3a2f]">
-                MyFarmland
-              </div>
-              <div className="text-xs text-[#6b7a5e]">
-                Verified land
-              </div>
+          <Link to="/" className="flex items-center gap-2 text-white">
+            <div className="text-xl font-semibold tracking-tight">
+              MyFarmland
             </div>
           </Link>
 
           {/* DESKTOP NAV */}
-          <nav className="hidden md:flex gap-8">
+          <nav className="hidden md:flex items-center gap-8">
             <Link className={navLink} to="/">Home</Link>
             <Link className={navLink} to="/search">Search</Link>
             <Link className={navLink} to="/blogs">Blogs</Link>
@@ -62,52 +47,52 @@ export default function Navbar() {
           </nav>
 
           {/* DESKTOP ACTIONS */}
-          <div className="hidden md:flex items-center gap-3">
-            {!user && (
-              <Link
-                to="/login"
+          <div className="hidden md:flex items-center gap-4">
+            {/* Phone */}
+            <div className="flex items-center gap-2 text-white/90 text-sm">
+              <Phone size={16} />
+              <span>800-555-6789</span>
+            </div>
+
+            {/* User */}
+            {!user ? (
+              <button
+                onClick={() => navigate("/login")}
                 className="
-                  px-4 py-2 rounded-full text-sm text-[#3f4f3f]
-                  bg-[#eef2df]
-                  shadow-[4px_4px_10px_rgba(163,175,147,0.55)]
+                  w-9 h-9 rounded-full
+                  flex items-center justify-center
+                  border border-white/30
+                  text-white
+                  hover:bg-white/10
                 "
               >
-                Login
-              </Link>
+                <User size={16} />
+              </button>
+            ) : (
+              <button
+                onClick={() => navigate("/dashboard")}
+                className="
+                  w-9 h-9 rounded-full overflow-hidden
+                  border border-white/30
+                "
+              >
+                <img
+                  src="/useravatar.webp"
+                  alt="User"
+                  className="w-full h-full object-cover"
+                />
+              </button>
             )}
 
-            {user && (
-              <>
-                <button
-                  onClick={() => navigate("/dashboard")}
-                  className="
-                    w-10 h-10 rounded-full overflow-hidden
-                    bg-[#eef2df]
-                    shadow-[3px_3px_8px_rgba(163,175,147,0.55)]
-                  "
-                >
-                  <img src="/useravatar.webp" alt="User" />
-                </button>
-
-                <button
-                  onClick={logout}
-                  className="
-                    px-4 py-2 rounded-full text-sm text-[#3f4f3f]
-                    bg-[#eef2df]
-                    shadow-[4px_4px_10px_rgba(163,175,147,0.55)]
-                  "
-                >
-                  Logout
-                </button>
-              </>
-            )}
-
+            {/* CTA */}
             <Link
               to="/search"
               className="
-                px-5 py-2 rounded-full
-                bg-[#5a6f4d] text-white text-sm font-semibold
-                shadow-[6px_6px_14px_rgba(90,111,77,0.45)]
+                ml-2 px-4 py-2 rounded-full
+                border border-white
+                text-sm font-medium text-white
+                hover:bg-white hover:text-[#1d533f]
+                transition
               "
             >
               Explore
@@ -118,10 +103,10 @@ export default function Navbar() {
           <button
             onClick={() => setOpen(!open)}
             className="
-              md:hidden w-10 h-10 rounded-full
+              md:hidden w-9 h-9 rounded-full
               flex items-center justify-center
-              bg-[#eef2df]
-              shadow-[3px_3px_8px_rgba(163,175,147,0.55)]
+              border border-white/30
+              text-white
             "
           >
             {open ? <X size={18} /> : <Menu size={18} />}
@@ -132,18 +117,22 @@ export default function Navbar() {
         {open && (
           <div
             className="
-              mt-4 rounded-2xl p-5
-              bg-[#eef2df]
-              shadow-[6px_6px_14px_rgba(163,175,147,0.6)]
+              mt-3 rounded-2xl p-5
+              bg-[#1d533f]
+              shadow-lg
               md:hidden
             "
           >
-            <nav className="space-y-3">
+            <nav className="space-y-4">
               <Link onClick={() => setOpen(false)} className={navLink} to="/">Home</Link>
               <Link onClick={() => setOpen(false)} className={navLink} to="/search">Search</Link>
               <Link onClick={() => setOpen(false)} className={navLink} to="/blogs">Blogs</Link>
               <Link onClick={() => setOpen(false)} className={navLink} to="/contact">Contact</Link>
-              <Link onClick={() => setOpen(false)} className={navLink} to="/terms-and-conditions">
+              <Link
+                onClick={() => setOpen(false)}
+                className={navLink}
+                to="/terms-and-conditions"
+              >
                 Terms & Conditions
               </Link>
               <Link onClick={() => setOpen(false)} className={navLink} to="/about">
@@ -151,22 +140,22 @@ export default function Navbar() {
               </Link>
             </nav>
 
-            <div className="mt-5 space-y-3">
-              {!user && (
-                <Link
-                  onClick={() => setOpen(false)}
-                  to="/login"
+            <div className="mt-6 space-y-3">
+              {!user ? (
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    navigate("/login");
+                  }}
                   className="
-                    block text-center px-4 py-2 rounded-xl text-[#3f4f3f]
-                    bg-[#eef2df]
-                    shadow-[4px_4px_10px_rgba(163,175,147,0.55)]
+                    w-full rounded-xl px-4 py-2
+                    border border-white/40
+                    text-white
                   "
                 >
                   Login
-                </Link>
-              )}
-
-              {user && (
+                </button>
+              ) : (
                 <>
                   <button
                     onClick={() => {
@@ -174,9 +163,9 @@ export default function Navbar() {
                       navigate("/dashboard");
                     }}
                     className="
-                      w-full px-4 py-2 rounded-xl text-[#3f4f3f]
-                      bg-[#eef2df]
-                      shadow-[4px_4px_10px_rgba(163,175,147,0.55)]
+                      w-full rounded-xl px-4 py-2
+                      border border-white/40
+                      text-white
                     "
                   >
                     Dashboard
@@ -188,9 +177,9 @@ export default function Navbar() {
                       logout();
                     }}
                     className="
-                      w-full px-4 py-2 rounded-xl text-[#3f4f3f]
-                      bg-[#eef2df]
-                      shadow-[4px_4px_10px_rgba(163,175,147,0.55)]
+                      w-full rounded-xl px-4 py-2
+                      border border-white/40
+                      text-white
                     "
                   >
                     Logout
@@ -202,9 +191,8 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
                 to="/search"
                 className="
-                  block text-center px-4 py-2 rounded-xl
-                  bg-[#5a6f4d] text-white font-semibold
-                  shadow-[6px_6px_14px_rgba(90,111,77,0.45)]
+                  block text-center rounded-xl px-4 py-2
+                  bg-white text-[#1d533f] font-medium
                 "
               >
                 Explore

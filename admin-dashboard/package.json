@@ -10,9 +10,17 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@lexical/html": "^0.39.0",
+    "@lexical/react": "^0.39.0",
+    "@syncfusion/ej2-icons": "^32.1.19",
+    "@syncfusion/ej2-react-richtexteditor": "^32.1.21",
     "@tailwindcss/postcss": "^4.1.17",
     "@tailwindcss/vite": "^4.1.17",
+    "@tiptap/react": "^3.14.0",
+    "@tiptap/starter-kit": "^3.14.0",
     "axios": "^1.13.2",
+    "lexical": "^0.39.0",
+    "lucide-react": "^0.562.0",
     "postcss": "^8.5.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

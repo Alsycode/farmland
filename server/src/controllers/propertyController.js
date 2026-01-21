@@ -5,9 +5,12 @@ const Property = require('../models/Property');
 const User = require('../models/User'); // 
 const Favorite = require('../models/Favorite');
 //exists in PART 2
-
+const Package = require("../models/Package")
 const slugify = require('slugify');
 const { validationResult } = require('express-validator');
+const { s3Client, R2_BUCKET } = require('../config/r2');  // ✅ ADD THIS LINE
+const { PutObjectCommand } = require('@aws-sdk/client-s3');
+const Builder = require("../models/Builder")
 /**
  * Helper: remove uploaded files from disk (safe)
  */
@@ -29,6 +32,509 @@ function removeFiles(files = []) {
  * Create a new property/listing
  * - owner is taken from req.user
  */
+// exports.createProperty = async (req, res) => {
+//   const errors = validationResult(req);
+//   if (!errors.isEmpty()) {
+//     return res.status(422).json({ ok: false, errors: errors.array() });
+//   }
+
+//   const {
+//     title,
+//     description,
+//     price,
+//     area,
+//     unit,
+//     address,
+//     status,
+
+//     /* ===== SEO ===== */
+//     seoTitle,
+//     seoDescription,
+//     highlights,
+//     idealFor,
+//     nearby,
+
+//     /* ===== CLASSIFICATION ===== */
+//     amenities,
+//     facilities,
+//     tags,
+
+//     /* ===== LAND / LEGAL ===== */
+//     landType,
+//     documentsClear,
+//     ownershipHistoryYears,
+
+//     /* ===== STRUCTURED ===== */
+//     waterSource,
+//     roadType,
+//     electricityAvailability,
+//     facing,
+
+//     /* ===== LOCATION ===== */
+//     latitude,
+//     longitude
+//   } = req.body;
+
+//   /* ================= SLUG ================= */
+
+//   const baseSlug = slugify(title, { lower: true, strict: true });
+//   let slug = baseSlug;
+//   let count = 1;
+
+//   while (await Property.exists({ slug })) {
+//     slug = `${baseSlug}-${count++}`;
+//   }
+
+//   /* ================= PUBLISH GUARD ================= */
+
+//   if (status === 'published' && (!seoTitle || !seoDescription)) {
+//     return res.status(400).json({
+//       ok: false,
+//       message: 'SEO title and description are required to publish'
+//     });
+//   }
+
+//   /* ================= CREATE PROPERTY ================= */
+
+//   const property = new Property({
+//     title,
+//     slug,
+
+//     description,
+//     price,
+//     area: area ? Number(area) : undefined,
+//     unit,
+//     address,
+
+//     owner: req.user._id,
+
+//     /* ===== SEO ===== */
+//     seoTitle,
+//     seoDescription,
+//     highlights: normalizeArray(highlights),
+//     idealFor: normalizeArray(idealFor),
+//     nearby: normalizeNearby(nearby),
+
+//     /* ===== CLASSIFICATION ===== */
+//     amenities: normalizeArray(amenities),
+//     facilities: normalizeArray(facilities),
+//     tags: normalizeArray(tags),
+
+//     /* ===== LEGAL ===== */
+//     legal: {
+//       landType,
+//       documentsClear: documentsClear === 'true' || documentsClear === true,
+//       ownershipHistoryYears: ownershipHistoryYears
+//         ? Number(ownershipHistoryYears)
+//         : undefined
+//     },
+
+//     /* ===== STRUCTURED ===== */
+//     waterSource: normalizeArray(waterSource),
+//     roadType,
+//     electricityAvailability:
+//       electricityAvailability === 'true' || electricityAvailability === true,
+//     facing,
+
+//     status: status || 'draft',
+
+//     location:
+//       latitude && longitude
+//         ? {
+//             type: 'Point',
+//             coordinates: [Number(longitude), Number(latitude)]
+//           }
+//         : undefined
+//   });
+
+//   /* ================= FILES ================= */
+
+//   if (req.files?.length) {
+//     req.files.forEach((f) => {
+//       if (f.fieldname === 'images') {
+//         property.images.push({
+//           url: `/uploads/listings/${f.filename}`,
+//           filename: f.filename,
+//           alt: `${title} agricultural land`
+//         });
+//       }
+
+//       if (f.fieldname === 'masterPlan') {
+//         property.masterPlan = {
+//           url: `/uploads/master-plans/${f.filename}`
+//         };
+//       }
+
+//       if (f.fieldname === 'descriptionFile') {
+//         property.descriptionFile = {
+//           url: `/uploads/brochures/${f.filename}`
+//         };
+//       }
+//     });
+//   }
+
+//   await property.save();
+
+//   return res.status(201).json({ ok: true, property });
+// };
+
+
+/* ================= CREATE PROPERTY ================= */
+
+// exports.createProperty = async (req, res) => {
+//   const errors = validationResult(req);
+//   if (!errors.isEmpty()) {
+//     return res.status(422).json({ ok: false, errors: errors.array() });
+//   }
+
+//   const {
+//     title,
+//     description,
+//     price,
+//     area,
+//     unit,
+//     address,
+//     status,
+
+//     /* ===== PACKAGE ===== */
+//     packageId,
+
+//     /* ===== SEO ===== */
+//     seoTitle,
+//     seoDescription,
+//     highlights,
+//     idealFor,
+//     nearby,
+
+//     /* ===== CLASSIFICATION ===== */
+//     amenities,
+//     facilities,
+//     tags,
+
+//     /* ===== LAND / LEGAL ===== */
+//     landType,
+//     documentsClear,
+//     ownershipHistoryYears,
+
+//     /* ===== STRUCTURED ===== */
+//     waterSource,
+//     roadType,
+//     electricityAvailability,
+//     facing,
+
+//     /* ===== LOCATION ===== */
+//     latitude,
+//     longitude,
+
+//     /* ===== MEDIA ===== */
+//     videoUrl
+//   } = req.body;
+
+//   /* ================= PACKAGE VALIDATION ================= */
+
+//   const pkg = await Package.findById(packageId);
+//   if (!pkg) {
+//     return res.status(400).json({
+//       ok: false,
+//       message: 'Invalid package selected'
+//     });
+//   }
+
+//   const expiresAt = new Date();
+//   expiresAt.setDate(expiresAt.getDate() + pkg.durationDays);
+
+//   /* ================= SLUG ================= */
+
+//   const baseSlug = slugify(title, { lower: true, strict: true });
+//   let slug = baseSlug;
+//   let count = 1;
+
+//   while (await Property.exists({ slug })) {
+//     slug = `${baseSlug}-${count++}`;
+//   }
+
+//   /* ================= PUBLISH GUARD ================= */
+
+//   if (status === 'published' && (!seoTitle || !seoDescription)) {
+//     return res.status(400).json({
+//       ok: false,
+//       message: 'SEO title and description are required to publish'
+//     });
+//   }
+
+//   /* ================= CREATE PROPERTY ================= */
+
+//   const property = new Property({
+//     title,
+//     slug,
+//     description,
+//     price,
+//     area: area ? Number(area) : undefined,
+//     unit,
+//     address,
+
+//     owner: req.user._id,
+
+//     /* ===== PACKAGE SNAPSHOT ===== */
+//     packageSnapshot: {
+//       packageId: pkg._id,
+//       name: pkg.name,
+//       visibility: pkg.visibility,
+//       permissions: pkg.permissions,
+//       limits: pkg.limits,
+//       expiresAt
+//     },
+
+//     /* ===== SEO ===== */
+//     seoTitle,
+//     seoDescription,
+//     highlights: normalizeArray(highlights),
+//     idealFor: normalizeArray(idealFor),
+//     nearby: normalizeNearby(nearby),
+
+//     /* ===== CLASSIFICATION ===== */
+//     amenities: normalizeArray(amenities),
+//     facilities: normalizeArray(facilities),
+//     tags: normalizeArray(tags),
+
+//     /* ===== LEGAL ===== */
+//     legal: {
+//       landType,
+//       documentsClear: documentsClear === 'true' || documentsClear === true,
+//       ownershipHistoryYears: ownershipHistoryYears
+//         ? Number(ownershipHistoryYears)
+//         : undefined
+//     },
+
+//     /* ===== STRUCTURED ===== */
+//     waterSource: normalizeArray(waterSource),
+//     roadType,
+//     electricityAvailability:
+//       electricityAvailability === 'true' || electricityAvailability === true,
+//     facing,
+
+//     status: status || 'draft',
+
+//     location:
+//       latitude && longitude
+//         ? {
+//             type: 'Point',
+//             coordinates: [Number(longitude), Number(latitude)]
+//           }
+//         : undefined
+//   });
+
+//   /* ================= FILES ================= */
+
+//   if (req.files?.length) {
+//     const maxImages = pkg.limits.maxImages || 3;
+//     let imageCount = 0;
+
+//     req.files.forEach((f) => {
+//       if (f.fieldname === 'images' && imageCount < maxImages) {
+//         property.images.push({
+//           url: `/uploads/listings/${f.filename}`,
+//           filename: f.filename,
+//           alt: `${title} agricultural land`
+//         });
+//         imageCount++;
+//       }
+
+//       if (f.fieldname === 'masterPlan') {
+//         property.masterPlan = {
+//           url: `/uploads/master-plans/${f.filename}`
+//         };
+//       }
+
+//       if (f.fieldname === 'descriptionFile') {
+//         property.descriptionFile = {
+//           url: `/uploads/brochures/${f.filename}`
+//         };
+//       }
+//     });
+//   }
+
+//   /* ================= VIDEO (PREMIUM ONLY) ================= */
+
+//   if (pkg.permissions.showVideo && videoUrl) {
+//     property.videos.push({
+//       url: videoUrl,
+//       provider: 'external'
+//     });
+//   }
+
+//   await property.save();
+
+//   return res.status(201).json({ ok: true, property });
+// };
+
+// exports.createProperty = 
+//   async (req, res) => {
+//   const errors = validationResult(req);
+//   if (!errors.isEmpty()) {
+//     return res.status(422).json({ ok: false, errors: errors.array() });
+//   }
+
+//   const {
+//     title, description, price, area, unit, address, status, packageId,
+//     seoTitle, seoDescription, highlights, idealFor, nearby,
+//     amenities, facilities, tags, landType, documentsClear, ownershipHistoryYears,
+//     waterSource, roadType, electricityAvailability, facing, latitude, longitude, videoUrl
+//   } = req.body;
+
+//   /* ================= PACKAGE VALIDATION ================= */
+//   const pkg = await Package.findById(packageId);
+//   if (!pkg) {
+//     return res.status(400).json({ ok: false, message: 'Invalid package selected' });
+//   }
+
+//   const expiresAt = new Date();
+//   expiresAt.setDate(expiresAt.getDate() + pkg.durationDays);
+
+//   /* ================= SLUG ================= */
+//   const baseSlug = slugify(title, { lower: true, strict: true });
+//   let slug = baseSlug;
+//   let count = 1;
+//   while (await Property.exists({ slug })) {
+//     slug = `${baseSlug}-${count++}`;
+//   }
+
+//   /* ================= PUBLISH GUARD ================= */
+//   if (status === 'published' && (!seoTitle || !seoDescription)) {
+//     return res.status(400).json({
+//       ok: false,
+//       message: 'SEO title and description are required to publish'
+//     });
+//   }
+
+ 
+//   const property = new Property({
+//     title, slug, description, price, area: area ? Number(area) : undefined,
+//     unit, address, owner: req.user._id,
+//     packageSnapshot: {
+//       packageId: pkg._id, name: pkg.name, visibility: pkg.visibility,
+//       permissions: pkg.permissions, limits: pkg.limits, expiresAt
+//     },
+//     seoTitle, seoDescription,
+//     highlights: normalizeArray(highlights),
+//     idealFor: normalizeArray(idealFor),
+//     nearby: normalizeNearby(nearby),
+//     amenities: normalizeArray(amenities),
+//     facilities: normalizeArray(facilities),
+//     tags: normalizeArray(tags),
+//     legal: {
+//       landType,
+//       documentsClear: documentsClear === 'true' || documentsClear === true,
+//       ownershipHistoryYears: ownershipHistoryYears ? Number(ownershipHistoryYears) : undefined
+//     },
+//     waterSource: normalizeArray(waterSource),
+//     roadType, electricityAvailability: electricityAvailability === 'true' || electricityAvailability === true,
+//     facing, status: status || 'draft',
+//     location: latitude && longitude ? {
+//       type: 'Point',
+//       coordinates: [Number(longitude), Number(latitude)]
+//     } : undefined
+//   });
+
+
+//   if (req.files?.length) {
+//     const maxImages = pkg.limits.maxImages || 3;
+//     let imageCount = 0;
+//     const propertyId = property._id; // Will be generated on save
+
+//     for (const f of req.files) {
+//       try {
+//         const timestamp = Date.now();
+//         const safeFilename = f.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+//         let key, publicUrl;
+
+//         // Generate R2-compatible URLs (use custom domain or Cloudflare CDN later)
+//         const baseUrl = process.env.R2_PUBLIC_URL || `https://pub-xxx.r2.dev/`; // Update with your public bucket/domain
+
+//         if (f.fieldname === 'images' && imageCount < maxImages) {
+//           key = `properties/${propertyId}/images/${timestamp}-${safeFilename}`;
+//           publicUrl = `${baseUrl}${key}`;
+          
+//           await s3Client.send(new PutObjectCommand({
+//             Bucket: R2_BUCKET,
+//             Key: key,
+//             Body: f.buffer,
+//             ContentType: f.mimetype,
+//             CacheControl: 'public, max-age=31536000',
+//             Metadata: { uploadedBy: req.user._id.toString() }
+//           }));
+
+//           property.images.push({
+//             url: publicUrl,
+//             key,
+//             filename: f.originalname,
+//             alt: `${title} agricultural land`,
+//             mimetype: f.mimetype,
+//             size: f.size
+//           });
+//           imageCount++;
+//         }
+
+//         if (f.fieldname === 'masterPlan') {
+//           key = `properties/${propertyId}/masterplans/${timestamp}-${safeFilename}`;
+//           publicUrl = `${baseUrl}${key}`;
+          
+//           await s3Client.send(new PutObjectCommand({
+//             Bucket: R2_BUCKET,
+//             Key: key,
+//             Body: f.buffer,
+//             ContentType: f.mimetype,
+//             Metadata: { uploadedBy: req.user._id.toString() }
+//           }));
+
+//           property.masterPlan = { 
+//             url: publicUrl, 
+//             key,
+//             filename: f.originalname,
+//             mimetype: f.mimetype,
+//             size: f.size 
+//           };
+//         }
+
+//         if (f.fieldname === 'descriptionFile') {
+//           key = `properties/${propertyId}/brochures/${timestamp}-${safeFilename}`;
+//           publicUrl = `${baseUrl}${key}`;
+          
+//           await s3Client.send(new PutObjectCommand({
+//             Bucket: R2_BUCKET,
+//             Key: key,
+//             Body: f.buffer,
+//             ContentType: f.mimetype,
+//             Metadata: { uploadedBy: req.user._id.toString() }
+//           }));
+
+//           property.descriptionFile = { 
+//             url: publicUrl, 
+//             key,
+//             filename: f.originalname,
+//             mimetype: f.mimetype,
+//             size: f.size 
+//           };
+//         }
+//       } catch (uploadError) {
+//         console.error(`R2 upload failed for ${f.originalname}:`, uploadError);
+//         // Log but continue - don't block property creation
+//       }
+//     }
+//   }
+
+
+//   if (pkg.permissions.showVideo && videoUrl) {
+//     property.videos.push({
+//       url: videoUrl,
+//       provider: 'external'
+//     });
+//   }
+
+//   await property.save();
+
+//   return res.status(201).json({ ok: true, property });
+// };
 exports.createProperty = async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -43,90 +549,112 @@ exports.createProperty = async (req, res) => {
     unit,
     address,
     status,
-
-    /* ===== SEO ===== */
+    packageId,
+  // ✅ NEW
     seoTitle,
     seoDescription,
     highlights,
     idealFor,
     nearby,
-
-    /* ===== CLASSIFICATION ===== */
     amenities,
     facilities,
     tags,
-
-    /* ===== LAND / LEGAL ===== */
     landType,
     documentsClear,
     ownershipHistoryYears,
-
-    /* ===== STRUCTURED ===== */
     waterSource,
     roadType,
     electricityAvailability,
     facing,
-
-    /* ===== LOCATION ===== */
     latitude,
-    longitude
+    longitude,
+    videoUrl,
   } = req.body;
 
-  /* ================= SLUG ================= */
+  /* ================= VALIDATE BUILDER ================= */
+  const { builderId } = req.query;
 
+  if (!builderId) {
+    return res.status(400).json({
+      ok: false,
+      message: 'builderId is required',
+    });
+  }
+  const builder = await Builder.findById(builderId);
+  if (!builder) {
+    return res.status(400).json({
+      ok: false,
+      message: 'Invalid builder selected',
+    });
+  }
+
+  /* ================= PACKAGE VALIDATION ================= */
+  const pkg = await Package.findById(packageId);
+  if (!pkg) {
+    return res.status(400).json({
+      ok: false,
+      message: 'Invalid package selected',
+    });
+  }
+
+  const expiresAt = new Date();
+  expiresAt.setDate(expiresAt.getDate() + pkg.durationDays);
+
+  /* ================= SLUG ================= */
   const baseSlug = slugify(title, { lower: true, strict: true });
   let slug = baseSlug;
   let count = 1;
-
   while (await Property.exists({ slug })) {
     slug = `${baseSlug}-${count++}`;
   }
 
   /* ================= PUBLISH GUARD ================= */
-
   if (status === 'published' && (!seoTitle || !seoDescription)) {
     return res.status(400).json({
       ok: false,
-      message: 'SEO title and description are required to publish'
+      message: 'SEO title and description are required to publish',
     });
   }
 
   /* ================= CREATE PROPERTY ================= */
-
   const property = new Property({
     title,
     slug,
-
     description,
-    price,
+    price: Number(price),
     area: area ? Number(area) : undefined,
-    unit,
+    unit: unit || 'acre',
     address,
 
-    owner: req.user._id,
+    builder: builder._id, // ✅ ASSOCIATED WITH BUILDER
 
-    /* ===== SEO ===== */
+    packageSnapshot: {
+      packageId: pkg._id,
+      name: pkg.name,
+      visibility: pkg.visibility,
+      permissions: pkg.permissions,
+      limits: pkg.limits,
+      expiresAt,
+    },
+
     seoTitle,
     seoDescription,
+
     highlights: normalizeArray(highlights),
     idealFor: normalizeArray(idealFor),
     nearby: normalizeNearby(nearby),
-
-    /* ===== CLASSIFICATION ===== */
     amenities: normalizeArray(amenities),
     facilities: normalizeArray(facilities),
     tags: normalizeArray(tags),
 
-    /* ===== LEGAL ===== */
     legal: {
       landType,
       documentsClear: documentsClear === 'true' || documentsClear === true,
       ownershipHistoryYears: ownershipHistoryYears
         ? Number(ownershipHistoryYears)
-        : undefined
+        : undefined,
     },
 
-    /* ===== STRUCTURED ===== */
     waterSource: normalizeArray(waterSource),
     roadType,
     electricityAvailability:
@@ -139,41 +667,131 @@ exports.createProperty = async (req, res) => {
       latitude && longitude
         ? {
             type: 'Point',
-            coordinates: [Number(longitude), Number(latitude)]
+            coordinates: [Number(longitude), Number(latitude)],
           }
-        : undefined
+        : undefined,
   });
 
-  /* ================= FILES ================= */
-
-  if (req.files?.length) {
-    req.files.forEach((f) => {
-      if (f.fieldname === 'images') {
-        property.images.push({
-          url: `/uploads/listings/${f.filename}`,
-          filename: f.filename,
-          alt: `${title} agricultural land`
-        });
-      }
-
-      if (f.fieldname === 'masterPlan') {
-        property.masterPlan = {
-          url: `/uploads/master-plans/${f.filename}`
-        };
-      }
-
-      if (f.fieldname === 'descriptionFile') {
-        property.descriptionFile = {
-          url: `/uploads/brochures/${f.filename}`
-        };
-      }
+  /* ================= VIDEO (PREMIUM ONLY) ================= */
+  if (pkg.permissions.showVideo && videoUrl?.trim()) {
+    property.videos.push({
+      url: videoUrl.trim(),
+      provider: 'external',
     });
   }
 
-  await property.save();
+  /* ================= FIRST SAVE ================= */
+  try {
+    await property.save();
+  } catch (err) {
+    console.error('Failed to save initial property:', err);
+    return res.status(500).json({
+      ok: false,
+      message: 'Failed to create property',
+    });
+  }
+
+  /* ================= UPDATE BUILDER STATS ================= */
+  await Builder.findByIdAndUpdate(builder._id, {
+    $inc: {
+      totalProperties: 1,
+      ...(pkg.name === 'Premium' && { totalPremiumProperties: 1 }),
+    },
+  });
+
+  const propertyId = property._id.toString();
+
+  /* ================= R2 UPLOADS ================= */
+  const baseUrl = process.env.R2_PUBLIC_URL;
+  if (!baseUrl) {
+    throw new Error('R2_PUBLIC_URL is not set');
+  }
+
+  if (req.files && Object.keys(req.files).length > 0) {
+    const maxImages = pkg.limits.maxImages || 3;
+    let imageCount = 0;
+
+    const uploadFile = async (f, folder) => {
+      const timestamp = Date.now();
+      const safeName = f.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const key = `properties/${propertyId}/${folder}/${timestamp}-${safeName}`;
+      const publicUrl = `${baseUrl}/${key}`;
+
+      await s3Client.send(
+        new PutObjectCommand({
+          Bucket: process.env.R2_BUCKET,
+          Key: key,
+          Body: f.buffer,
+          ContentType: f.mimetype,
+          CacheControl: 'public, max-age=31536000',
+        })
+      );
+
+      return {
+        publicUrl,
+        key,
+        filename: f.originalname,
+        mimetype: f.mimetype,
+        size: f.size,
+      };
+    };
+
+    try {
+      if (Array.isArray(req.files.images)) {
+        for (const f of req.files.images) {
+          if (imageCount >= maxImages) break;
+
+          const meta = await uploadFile(f, 'images');
+          property.images.push({
+            url: meta.publicUrl,
+            key: meta.key,
+            filename: meta.filename,
+            alt: `${title} image`,
+            mimetype: meta.mimetype,
+            size: meta.size,
+          });
+          imageCount++;
+        }
+      }
+
+      if (req.files.masterPlan?.[0]) {
+        const meta = await uploadFile(req.files.masterPlan[0], 'masterplans');
+        property.masterPlan = meta;
+      }
+
+      if (req.files.descriptionFile?.[0]) {
+        const meta = await uploadFile(req.files.descriptionFile[0], 'brochures');
+        property.descriptionFile = meta;
+      }
+
+      await property.save();
+    } catch (err) {
+      console.error('File upload error:', err);
+    }
+  }
 
   return res.status(201).json({ ok: true, property });
 };
+/* ================= HELPERS ================= */
+
+function normalizeArray(input) {
+  if (!input) return [];
+  if (Array.isArray(input)) return input.map((s) => s.trim());
+  return input.split(',').map((s) => s.trim());
+}
+
+function normalizeNearby(input) {
+  if (!input) return [];
+  if (Array.isArray(input)) return input;
+
+  return input.split(',').map((item) => {
+    const [label, distance] = item.split('|');
+    return {
+      label: label?.trim(),
+      distance: distance?.trim()
+    };
+  });
+}
 
 /* ================= HELPERS ================= */
 
@@ -207,7 +825,7 @@ function normalizeNearby(input) {
 exports.getProperty = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const property = await Property.findById(id).populate('owner', 'name email role').lean();
+    const property = await Property.findById(id).populate('builder', 'name email role').lean();
     console.log("xxxxxxxxx",property)
     if (!property) return res.status(404).json({ ok: false, error: 'Property not found' });
 
@@ -281,7 +899,171 @@ exports.getProperty = async (req, res, next) => {
 // };
 
 
+const BASIC_BEHAVIOR = {
+  visibility: {
+    priorityRank: 0,
+    showOnHomepage: false,
+    featured: false
+  },
+  permissions: {
+    showVideo: false,
+    showContact: false,
+    showExactLocation: false
+  },
+  limits: {
+    maxImages: 3
+  }
+};
 
+// exports.listProperties = async (req, res, next) => {
+//   try {
+//     const {
+//       page = 1,
+//       limit = 12,
+//       q,
+//       listingType,
+//       amenities,
+//       minPrice,
+//       maxPrice,
+//       minArea,
+//       maxArea,
+//       location,
+//       sort = 'createdAt:desc'
+//     } = req.query;
+
+//     /* ================= BASE FILTER ================= */
+//     const filters = { status: 'published' };
+
+//     /* ================= TEXT SEARCH ================= */
+//     const searchTerms = [];
+//     if (q) searchTerms.push(q);
+//     if (location) searchTerms.push(location);
+
+//     if (searchTerms.length) {
+//       filters.$text = { $search: searchTerms.join(' ') };
+//     }
+
+//     /* ================= LISTING TYPE ================= */
+//     if (listingType) {
+//       const types = Array.isArray(listingType)
+//         ? listingType
+//         : String(listingType).split(',');
+//       filters.listingType = { $in: types };
+//     }
+
+//     /* ================= AMENITIES ================= */
+//     if (amenities) {
+//       const list = Array.isArray(amenities)
+//         ? amenities
+//         : String(amenities).split(',');
+//       filters.amenities = { $all: list };
+//     }
+
+//     /* ================= PRICE RANGE ================= */
+//     if (minPrice || maxPrice) {
+//       filters.price = {};
+//       if (minPrice) filters.price.$gte = Number(minPrice);
+//       if (maxPrice) filters.price.$lte = Number(maxPrice);
+//     }
+
+//     /* ================= AREA RANGE ================= */
+//     if (minArea || maxArea) {
+//       filters.area = {};
+//       if (minArea) filters.area.$gte = Number(minArea);
+//       if (maxArea) filters.area.$lte = Number(maxArea);
+//     }
+
+//     /* ================= PAGINATION ================= */
+//     const pageNum = Math.max(Number(page) || 1, 1);
+//     const perPage = Math.min(Number(limit) || 12, 100);
+//     const skip = (pageNum - 1) * perPage;
+
+//     /* ================= QUERY ================= */
+//     const query = Property.find(filters)
+//       .skip(skip)
+//       .limit(perPage)
+//       .populate('owner', 'name email');
+
+//     const [items, total] = await Promise.all([
+//       query.exec(),
+//       Property.countDocuments(filters)
+//     ]);
+
+//     const now = new Date();
+
+//     /* ================= APPLY EFFECTIVE PACKAGE ================= */
+//     const itemsWithEffectivePackage = items.map((p) => {
+//       const obj = p.toObject();
+
+//       const snapshot = obj.packageSnapshot;
+//       let effectivePackage = BASIC_BEHAVIOR;
+
+//       if (
+//         snapshot &&
+//         snapshot.expiresAt &&
+//         new Date(snapshot.expiresAt) > now
+//       ) {
+//         effectivePackage = snapshot;
+//       }
+
+//       return {
+//         ...obj,
+//         effectivePackage
+//       };
+//     });
+
+//     /* ================= SORT BY PACKAGE PRIORITY ================= */
+//     itemsWithEffectivePackage.sort((a, b) => {
+//       const rankA = a.effectivePackage.visibility?.priorityRank || 0;
+//       const rankB = b.effectivePackage.visibility?.priorityRank || 0;
+
+//       if (rankA !== rankB) return rankB - rankA;
+//       return new Date(b.createdAt) - new Date(a.createdAt);
+//     });
+
+//     /* ================= GUEST USER ================= */
+//     if (!req.user) {
+//       return res.json({
+//         ok: true,
+//         meta: {
+//           page: pageNum,
+//           perPage,
+//           total,
+//           totalPages: Math.ceil(total / perPage)
+//         },
+//         items: itemsWithEffectivePackage
+//       });
+//     }
+
+//     /* ================= LOGGED-IN USER (FAVORITES) ================= */
+
+//     const favorites = await Favorite.find({ user: req.user._id })
+//       .select('property')
+//       .lean();
+
+//     const favSet = new Set(
+//       favorites.map(f => f.property.toString())
+//     );
+
+//     const itemsWithFavorites = itemsWithEffectivePackage.map(p => ({
+//       ...p,
+//       isFavorited: favSet.has(p._id.toString())
+//     }));
+
+//     return res.json({
+//       ok: true,
+//       meta: {
+//         page: pageNum,
+//         perPage,
+//         total,
+//         totalPages: Math.ceil(total / perPage)
+//       },
+//       items: itemsWithFavorites
+//     });
+//   } catch (err) {
+//     return next(err);
+//   }
+// };
 exports.listProperties = async (req, res, next) => {
   try {
     const {
@@ -295,6 +1077,7 @@ exports.listProperties = async (req, res, next) => {
       minArea,
       maxArea,
       location,
+      state,                    // ← NEW: State filter from frontend dropdown
       sort = 'createdAt:desc'
     } = req.query;
 
@@ -340,29 +1123,63 @@ exports.listProperties = async (req, res, next) => {
       if (maxArea) filters.area.$lte = Number(maxArea);
     }
 
-    /* ================= SORT ================= */
-    const [sortField, sortOrder] = sort.split(':');
-    const sortObj = {
-      [sortField || 'createdAt']: sortOrder === 'asc' ? 1 : -1
-    };
+    /* ================= STATE FILTER - NEW ================= */
+    if (state && state.trim() !== '' && state !== 'All States') {
+      // Use regex to match the state as the last part after comma
+      // Example address: "Near Nanjangud Road, Mysore District, Karnataka 571301"
+      // We want to match "Karnataka" (trimmed) at the end, before optional PIN
+      const stateRegex = new RegExp(`,\\s*${state.trim()}\\s*(?:\\d{6})?$`, 'i');
+      
+      filters.address = { $regex: stateRegex };
+    }
 
     /* ================= PAGINATION ================= */
     const pageNum = Math.max(Number(page) || 1, 1);
     const perPage = Math.min(Number(limit) || 12, 100);
     const skip = (pageNum - 1) * perPage;
 
+    /* ================= QUERY ================= */
     const query = Property.find(filters)
-      .sort(sortObj)
       .skip(skip)
       .limit(perPage)
-      .populate('owner', 'name email');
+      .populate('builder', 'name email');
 
     const [items, total] = await Promise.all([
       query.exec(),
       Property.countDocuments(filters)
     ]);
 
-    const plainItems = items.map(p => p.toObject());
+    const now = new Date();
+
+    /* ================= APPLY EFFECTIVE PACKAGE ================= */
+    const itemsWithEffectivePackage = items.map((p) => {
+      const obj = p.toObject();
+
+      const snapshot = obj.packageSnapshot;
+      let effectivePackage = BASIC_BEHAVIOR;
+
+      if (
+        snapshot &&
+        snapshot.expiresAt &&
+        new Date(snapshot.expiresAt) > now
+      ) {
+        effectivePackage = snapshot;
+      }
+
+      return {
+        ...obj,
+        effectivePackage
+      };
+    });
+
+    /* ================= SORT BY PACKAGE PRIORITY ================= */
+    itemsWithEffectivePackage.sort((a, b) => {
+      const rankA = a.effectivePackage.visibility?.priorityRank || 0;
+      const rankB = b.effectivePackage.visibility?.priorityRank || 0;
+
+      if (rankA !== rankB) return rankB - rankA;
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
 
     /* ================= GUEST USER ================= */
     if (!req.user) {
@@ -374,12 +1191,11 @@ exports.listProperties = async (req, res, next) => {
           total,
           totalPages: Math.ceil(total / perPage)
         },
-        items: plainItems
+        items: itemsWithEffectivePackage
       });
     }
 
     /* ================= LOGGED-IN USER (FAVORITES) ================= */
-
     const favorites = await Favorite.find({ user: req.user._id })
       .select('property')
       .lean();
@@ -388,7 +1204,7 @@ exports.listProperties = async (req, res, next) => {
       favorites.map(f => f.property.toString())
     );
 
-    const itemsWithFavorites = plainItems.map(p => ({
+    const itemsWithFavorites = itemsWithEffectivePackage.map(p => ({
       ...p,
       isFavorited: favSet.has(p._id.toString())
     }));
@@ -397,17 +1213,16 @@ exports.listProperties = async (req, res, next) => {
       ok: true,
       meta: {
         page: pageNum,
-        perPage,
-        total,
-        totalPages: Math.ceil(total / perPage)
-      },
-      items: itemsWithFavorites
+          perPage,
+          total,
+          totalPages: Math.ceil(total / perPage)
+        },
+        items: itemsWithFavorites
     });
   } catch (err) {
     return next(err);
   }
 };
-
 /**
  * Update property by id.
  * - Only owner, manager, or admin can update. (Enforced by route RBAC)

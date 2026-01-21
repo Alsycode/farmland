@@ -9,7 +9,7 @@ export default function Dashboard() {
   const [myFavorites, setMyFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
+console.log("user",user)
   useEffect(() => {
     if (!user) return;
     let mounted = true;
@@ -19,8 +19,7 @@ export default function Dashboard() {
       setError(null);
       try {
         const bookingsRes = await bookingService
-          .list({ user: user._id, limit: 50 })
-          .catch(() => bookingService.list({ me: true, limit: 50 }));
+          .list({ me: true, limit: 50, populate: 'messages property' });
 
         const bookings =
           bookingsRes.items ||
@@ -56,6 +55,33 @@ export default function Dashboard() {
     };
   }, [user]);
 
+  async function cancelBooking(bookingId) {
+  const confirm = window.confirm(
+    'Are you sure you want to cancel this booking?'
+  );
+  if (!confirm) return;
+
+  try {
+    await bookingService.update(bookingId, {
+      status: 'cancelled'
+    });
+
+    // Update UI immediately (no reload needed)
+    setMyBookings(prev =>
+      prev.map(b =>
+        b._id === bookingId
+          ? { ...b, status: 'cancelled' }
+          : b
+      )
+    );
+  } catch (err) {
+    alert(
+      err?.response?.data?.error ||
+        'Failed to cancel booking'
+    );
+  }
+}
+
   if (!user) {
     return (
       <div className="bg-[#eef4ee] min-h-screen flex items-center justify-center text-green-800">
@@ -88,7 +114,7 @@ export default function Dashboard() {
           <div className="text-red-600">{error}</div>
         ) : (
           <>
-            {/* VISIT REQUESTS – PRIMARY */}
+            {/* ================= VISIT REQUESTS ================= */}
             <section className={card}>
               <h3 className="font-semibold text-green-900 mb-6">
                 My visit requests
@@ -103,43 +129,89 @@ export default function Dashboard() {
                   {myBookings.map((b) => (
                     <div
                       key={b._id}
-                      className={`${inset} flex flex-col sm:flex-row sm:justify-between gap-4`}
+                      className={`${inset} flex flex-col gap-4`}
                     >
-                      <div>
-                        <div className="font-medium text-green-900">
-                          {b.property?.title || b.property}
+                      {/* BOOKING HEADER */}
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
+                        <div>
+                          <div className="font-medium text-green-900">
+                            {b.property?.title || 'Property'}
+                          </div>
+                          <div className="text-xs text-green-700">
+                            Requested:{' '}
+                            {new Date(b.preferredDate).toLocaleString()}
+                          </div>
+
+                          {b.adminProposedDate && (
+                            <div className="text-xs text-green-800 mt-1">
+                              Scheduled:{' '}
+                              {new Date(
+                                b.adminProposedDate
+                              ).toLocaleDateString()}
+                              {b.adminProposedTime
+                                ? ` at ${b.adminProposedTime}`
+                                : ''}
+                            </div>
+                          )}
                         </div>
-                        <div className="text-xs text-green-700">
-                          Preferred:{' '}
-                          {new Date(
-                            b.preferredDate || b.createdAt
-                          ).toLocaleString()}
-                        </div>
-                        <div className="text-sm mt-2 text-green-800">
-                          {b.message}
+
+                        <div className="flex sm:flex-col sm:items-end gap-2">
+                      <span
+  className={`text-xs font-medium capitalize ${
+    b.status === 'cancelled'
+      ? 'text-red-600'
+      : b.status === 'confirmed'
+      ? 'text-green-700'
+      : 'text-amber-600'
+  }`}
+>
+  {b.status}
+</span>
+
+
+                          {b.status !== 'cancelled' && (
+                            <button
+                              onClick={() => cancelBooking(b._id)}
+                              className="text-xs text-red-600 hover:underline"
+                            >
+                              Cancel
+                            </button>
+                          )}
                         </div>
                       </div>
 
-                      <div className="flex sm:flex-col sm:items-end gap-3">
-                        <span className="text-xs text-amber-600 capitalize">
-                          {b.status}
-                        </span>
-                        {b.status !== 'cancelled' && (
-                          <button
-                            onClick={() => cancelBooking(b._id)}
-                            className="text-xs text-red-600 hover:underline"
-                          >
-                            Cancel
-                          </button>
-                        )}
-                      </div>
+                      {/* ================= CONVERSATION ================= */}
+                      {b.messages?.length > 0 && (
+                        <div className="border-t border-green-200 pt-3 space-y-2">
+                          {b.messages.map((m) => {
+                            const isUser =
+                              String(m.from._id) === String(user._id);
+console.log("frommm",m.from)
+                            return (
+                              <div
+                                key={m._id}
+                                className={`text-sm ${
+                                  isUser
+                                    ? 'text-green-800'
+                                    : 'text-blue-700'
+                                }`}
+                              >
+                                <span className="font-medium">
+                                  {isUser ? 'You:' : 'Admin:'}
+                                </span>{' '}
+                                {m.content}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
               )}
             </section>
 
-            {/* SECONDARY GRID */}
+            {/* ================= SECONDARY GRID ================= */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
               {/* SHORTLIST */}

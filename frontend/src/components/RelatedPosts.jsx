@@ -74,7 +74,7 @@ export default function RelatedPosts({ currentPostId, tags = [] }) {
       {/* SLIDER */}
       <div className="overflow-hidden">
         <div
-          className="flex gap-6 transition-transform duration-500"
+          className="flex gap-6 py-20 transition-transform duration-500"
           style={{ transform: `translateX(-${index * 280}px)` }}
         >
           {posts.map(post => (
@@ -93,7 +93,7 @@ function RelatedPostCard({ post }) {
     <Link
       to={`/blogs/${post._id}`}
       className="
-        min-w-[260px] max-w-[260px]
+        min-w-[260px] p-4  max-w-[260px]
         rounded-2xl overflow-hidden
         bg-[#eef4ee]
         shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff]
@@ -103,10 +103,10 @@ function RelatedPostCard({ post }) {
       <img
         src={post.featuredImage || "/placeholder-blog.jpg"}
         alt={post.title}
-        className="w-full h-[180px] object-cover"
+        className="w-full h-[180px] rounded-2xl object-cover"
       />
 
-      <div className="p-4 space-y-2">
+      <div className="space-y-2 p-1">
         <span className="inline-block text-xs px-3 py-1 rounded-full bg-green-100 text-green-700">
           {post.category || "Blog"}
         </span>

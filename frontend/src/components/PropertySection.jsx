@@ -1,4 +1,3 @@
-// path: src/components/PropertySection.jsx
 import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -9,7 +8,7 @@ import PropertyCard from "../components/PropertyCard";
 const headerStagger = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.1 }
+    transition: { staggerChildren: 0.12 }
   }
 };
 
@@ -28,44 +27,46 @@ const fadeUp = {
 const gridStagger = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.12 }
+    transition: { staggerChildren: 0.08 }
   }
 };
 
 export default function PropertySection({ title, link, items, loading, error }) {
   return (
-    <section className="space-y-12">
-
+    <section
+      className="
+        bg-emerald-50/70           /* softer than solid #ecfdf5 */
+        rounded-2xl
+        border border-emerald-200/80
+      shadow-[0_10px_30px_-6px_rgba(16,185,129,0.15)]
+hover:shadow-[0_16px_40px_-8px_rgba(16,185,129,0.22)]
+        px-5 py-10
+        space-y-10
+        sm:px-6 sm:py-12
+        md:px-8 md:py-14
+        transition-all duration-300
+     
+      "
+    >
       {/* ================= HEADER ================= */}
       <motion.div
-        className="
-          flex flex-col items-center
-          text-center
-          gap-4
-        "
+        className="flex flex-col items-center text-center gap-4"
         variants={headerStagger}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true }}
+        viewport={{ once: true, margin: "-80px" }}
       >
-        {/* subtle divider */}
+        {/* Decorative line */}
         <motion.span
           variants={fadeUp}
-          className="
-            w-12 h-[2px]
-            bg-[#6b7a5e]
-            rounded-full
-          "
+          className="w-12 h-1 rounded-full bg-emerald-400/60"
         />
 
         <motion.h2
           variants={fadeUp}
           className="
-            text-3xl
-            md:text-4xl
-            font-medium
-            text-[#0f2f2a]
-            tracking-tight
+            text-2xl font-semibold tracking-tight text-gray-900
+            sm:text-3xl md:text-3.5xl
           "
         >
           {title}
@@ -75,56 +76,53 @@ export default function PropertySection({ title, link, items, loading, error }) 
           <Link
             to={link}
             className="
-              inline-flex items-center gap-2
+              group inline-flex items-center gap-1.5
               text-sm font-medium
-              text-[#6b7a5e]
-              hover:text-[#5a6f4d]
-              transition
+              text-emerald-700
+              hover:text-emerald-800
+              transition-colors
             "
           >
             View all
-            <span className="text-base leading-none">→</span>
+            <span className="transition-transform group-hover:translate-x-1">→</span>
           </Link>
         </motion.div>
       </motion.div>
 
       {/* ================= CONTENT ================= */}
-      <div
-        className="
-          rounded-3xl
-          p-8
-          bg-[#f4f7ec]
-        "
-      >
+      <div className="rounded-2xl">
         {loading ? (
-          <div className="py-12 text-center text-[#6b7a5e]">
-            Loading…
+          <div className="py-12 text-center text-sm text-emerald-700/80">
+            Loading properties...
           </div>
         ) : error ? (
-          <div className="py-12 text-center text-red-600">
+          <div className="py-12 text-center text-sm text-red-600 font-medium">
             {error}
           </div>
         ) : items.length === 0 ? (
-          <div className="py-12 text-center text-[#6b7a5e]">
-            No properties available
+          <div className="py-12 text-center text-sm text-gray-500">
+            No properties found in this section
           </div>
         ) : (
-          /* ================= GRID ================= */
           <motion.div
             className="
-              grid
-              grid-cols-1
-              sm:grid-cols-2
-              md:grid-cols-3
-              gap-6
+              grid grid-cols-1 gap-5
+              sm:grid-cols-2 sm:gap-6
+              lg:grid-cols-3 lg:gap-7
             "
             variants={gridStagger}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
           >
-            {items.map(p => (
-              <PropertyCard key={p._id} property={p} />
+            {items.map((p) => (
+              <motion.div
+                key={p._id}
+                variants={fadeUp}
+                whileHover={{ y: -6, transition: { duration: 0.25 } }}
+              >
+                <PropertyCard property={p} />
+              </motion.div>
             ))}
           </motion.div>
         )}

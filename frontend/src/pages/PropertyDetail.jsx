@@ -1,4 +1,3 @@
-// src/pages/PropertyDetail.jsx
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import propertyService from '../services/propertyService';
@@ -8,6 +7,7 @@ import VisitForm from '../components/VisitForm';
 import AmenitiesSection from '../components/AmenetiesSection';
 import Masterplan from '../components/MasterPlan';
 import Overview from '../components/Overview';
+import Breadcrumbs from "../components/Breadcrumbs";
 
 export default function PropertyDetail() {
   const { id } = useParams();
@@ -35,78 +35,162 @@ export default function PropertyDetail() {
     return () => (mounted = false);
   }, [id]);
 
-  if (loading) return <div className="py-20 text-center">Loading…</div>;
-  if (error) return <div className="text-red-600 text-center">{error}</div>;
-  if (!property) return <div className="text-center">Property not found</div>;
+  if (error)
+    return (
+      <div className="text-red-600 text-center py-20 text-lg">
+        {error}
+      </div>
+    );
 
-  const media = [
-    ...(property.images || []).map(i => ({ type: 'image', url: i.url })),
-    ...(property.videos || []).map(v => ({ type: 'video', url: v.url })),
-  ];
+  if (!loading && !property)
+    return (
+      <div className="text-emerald-700 text-center py-20 text-lg">
+        Property not found
+      </div>
+    );
+
+  const media = loading
+    ? []
+    : [
+        ...(property.images || []).map(i => ({ type: 'image', url: i.url })),
+        ...(property.videos || []).map(v => ({ type: 'video', url: v.url })),
+      ];
 
   return (
-    <div className="bg-[#eef4ee] py-6 sm:py-8 lg:py-10">
-      <div className="max-w-7xl mx-auto px-4">
+    <div className="bg-[#ecfdf5] min-h-screen">
 
-        {/* RESPONSIVE LAYOUT */}
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+      {/* ================= PAGE HEADER (Search-style) ================= */}
+      <header className="bg-gradient-to-b from-emerald-50 to-[#ecfdf5] border-b border-emerald-100">
+        <div className="max-w-7xl mx-auto px-6 py-14">
+
+          <Breadcrumbs />
+
+          <div className="mt-6 max-w-4xl">
+            <h1 className="text-3xl sm:text-4xl font-semibold text-emerald-900">
+              {loading ? "Loading property…" : property?.title}
+            </h1>
+
+            {!loading && (
+              <p className="mt-3 text-sm text-emerald-700/80 leading-relaxed">
+                {property?.address}
+              </p>
+            )}
+          </div>
+
+        </div>
+      </header>
+
+      {/* ================= PAGE CONTENT ================= */}
+      <div className="max-w-7xl mx-auto px-6 py-10">
+
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-start">
 
           {/* ================= LEFT COLUMN ================= */}
-          <div className="w-full lg:flex-1 space-y-8 lg:space-y-10">
+          <div className="w-full lg:flex-1 space-y-8">
 
-            {/* CAROUSEL */}
-            <div className="rounded-3xl overflow-hidden shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff]">
-              <ImageGallery media={media} />
+            {/* IMAGE GALLERY */}
+            <div className="bg-white rounded-3xl overflow-hidden border border-emerald-100 shadow-sm">
+              {loading ? (
+                <div className="aspect-video bg-emerald-100 animate-pulse" />
+              ) : (
+                <ImageGallery media={media} />
+              )}
             </div>
 
-            {/* SUMMARY */}
-            <div className="bg-[#eef4ee] rounded-3xl p-4 sm:p-6 shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff]">
-              <h1 className="text-xl sm:text-2xl font-semibold text-green-900">
-                {property.title}
-              </h1>
-              <p className="text-green-700 mt-1 text-sm sm:text-base">
-                {property.address}
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-4 sm:gap-6 text-sm">
-                <Stat label="Price" value={`₹${property.price?.toLocaleString() || '—'}`} />
-                <Stat label="Area" value={`${property.area || '—'} ${property.unit || ''}`} />
-              </div>
+            {/* SUMMARY CARD */}
+            <div className="bg-white rounded-3xl p-6 border border-emerald-100 shadow-sm">
+              {loading ? (
+                <div className="space-y-4">
+                  <div className="h-7 bg-emerald-100 rounded w-11/12 animate-pulse" />
+                  <div className="h-5 bg-emerald-100 rounded w-9/12 animate-pulse" />
+                  <div className="mt-6 flex gap-8">
+                    <div className="space-y-2">
+                      <div className="h-6 bg-emerald-100 rounded w-24 animate-pulse" />
+                      <div className="h-4 bg-emerald-100 rounded w-16 animate-pulse" />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-6 bg-emerald-100 rounded w-28 animate-pulse" />
+                      <div className="h-4 bg-emerald-100 rounded w-20 animate-pulse" />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-8 text-sm">
+                  <Stat
+                    label="Price"
+                    value={`₹${property.price?.toLocaleString() || '—'}`}
+                  />
+                  <Stat
+                    label="Area"
+                    value={`${property.area || '—'} ${property.unit || ''}`}
+                  />
+                </div>
+              )}
             </div>
 
-            <Overview />
+            {/* OVERVIEW */}
+            {!loading && <Overview />}
 
             {/* DESCRIPTION */}
-            <section className="bg-[#eef4ee] rounded-3xl p-4 sm:p-6 shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff] prose prose-green max-w-none">
-              <div dangerouslySetInnerHTML={{ __html: property.description }} />
+            <section className="bg-white rounded-3xl p-6 border border-emerald-100 shadow-sm">
+              {loading ? (
+                <div className="space-y-3">
+                  {Array(6).fill(0).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-4 bg-emerald-100 rounded animate-pulse"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className="prose prose-lg max-w-none text-emerald-800"
+                  dangerouslySetInnerHTML={{ __html: property.description }}
+                />
+              )}
             </section>
 
-            {/* LOCATION */}
+            {/* LOCATION MAP */}
             <section>
-              <h3 className="text-base sm:text-lg font-semibold text-green-900 mb-3">
-                Location Map
-              </h3>
-              <div className="rounded-2xl overflow-hidden">
-                <iframe
-                  src="https://maps.google.com/maps?q=12.7226,77.2815&z=15&output=embed"
-                  className="w-full h-[280px] sm:h-[360px] lg:h-[420px]"
-                  style={{ border: 0 }}
-                  loading="lazy"
-                />
-              </div>
+              {loading ? (
+                <div className="h-[360px] bg-emerald-100 rounded-3xl animate-pulse" />
+              ) : (
+                <>
+                  <h3 className="text-lg font-semibold text-emerald-900 mb-3">
+                    Location Map
+                  </h3>
+                  <div className="rounded-3xl overflow-hidden border border-emerald-100 shadow-sm">
+                    <iframe
+                      src="https://maps.google.com/maps?q=12.7226,77.2815&z=15&output=embed"
+                      className="w-full h-[360px]"
+                      style={{ border: 0 }}
+                      loading="lazy"
+                      title="Property Location"
+                    />
+                  </div>
+                </>
+              )}
             </section>
 
             {/* AMENITIES */}
-            <AmenitiesSection items={property.amenities || []} />
+            <AmenitiesSection items={loading ? [] : (property.amenities || [])} />
 
             {/* MASTER PLAN */}
-            <Masterplan src={property.masterPlanImage} />
+            <Masterplan src={loading ? null : property.masterPlanImage} />
           </div>
 
           {/* ================= RIGHT COLUMN ================= */}
           <aside className="w-full lg:w-[360px]">
             <div className="lg:sticky lg:top-24">
-              <ContactCard property={property} />
+              {loading ? (
+                <div className="bg-white rounded-3xl p-6 space-y-4 border border-emerald-100 shadow-sm">
+                  <div className="h-10 bg-emerald-100 rounded animate-pulse" />
+                  <div className="h-10 bg-emerald-100 rounded animate-pulse" />
+                  <div className="h-10 bg-emerald-100 rounded animate-pulse" />
+                </div>
+              ) : (
+                <ContactCard property={property} />
+              )}
             </div>
           </aside>
 
@@ -116,13 +200,17 @@ export default function PropertyDetail() {
   );
 }
 
-/* ================= COMPONENTS ================= */
+/* ================= HELPER COMPONENTS ================= */
 
 function Stat({ label, value }) {
   return (
     <div>
-      <div className="font-semibold text-green-900">{value}</div>
-      <div className="text-xs text-green-700">{label}</div>
+      <div className="text-lg font-semibold text-emerald-900">
+        {value}
+      </div>
+      <div className="text-sm text-emerald-700">
+        {label}
+      </div>
     </div>
   );
 }
@@ -133,13 +221,18 @@ function ContactCard({ property }) {
   )}`;
 
   return (
-    <div className="bg-[#eef4ee] rounded-3xl p-5 space-y-5 border border-green-200 shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff]">
+    <div className="bg-white rounded-3xl p-6 space-y-5 border border-emerald-100 shadow-sm">
       <VisitForm propertyId={property._id} />
 
-      <div className="grid grid-cols-2 gap-2 pt-2">
+      <div className="grid grid-cols-2 gap-3 pt-3">
         <a
           href="tel:+918891581416"
-          className="text-center py-2.5 rounded-xl border border-green-600 text-green-800 font-medium"
+          className="
+            text-center py-3 rounded-xl
+            border border-emerald-600
+            text-emerald-700 font-medium
+            hover:bg-emerald-600 hover:text-white transition
+          "
         >
           Call
         </a>
@@ -147,7 +240,11 @@ function ContactCard({ property }) {
           href={whatsappLink}
           target="_blank"
           rel="noreferrer"
-          className="text-center py-2.5 rounded-xl bg-green-600 text-white font-medium"
+          className="
+            text-center py-3 rounded-xl
+            bg-emerald-600 text-white font-semibold
+            hover:opacity-90 transition
+          "
         >
           WhatsApp
         </a>

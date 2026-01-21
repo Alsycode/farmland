@@ -6,36 +6,21 @@ export default function ContactCard({ property }) {
   return (
     <div
       className="
-        bg-[#eef4ee] rounded-3xl p-5 space-y-5
-        border border-green-200
-        shadow-[6px_6px_12px_#cfd8cf,-6px_-6px_12px_#ffffff]
+        bg-[#eef2df] rounded-3xl p-5 space-y-5
+        shadow-[6px_6px_14px_rgba(163,175,147,0.6)]
       "
     >
-      {/* AGENT */}
-      {/* <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-xl bg-green-200 flex items-center justify-center">
-          🏡
-        </div>
-        <div>
-          <div className="font-semibold text-green-900">
-            Modern House Real Estate
-          </div>
-          <div className="text-sm text-green-700 hover:underline cursor-pointer">
-            View Listings
-          </div>
-        </div>
-      </div> */}
-
       {/* VISIT FORM */}
       <VisitForm propertyId={property._id} />
 
       {/* ACTION BAR */}
-      <div className="grid grid-cols-2 gap-2 pt-2">
+      <div className="grid grid-cols-2 gap-3 pt-3">
         <a
           href="tel:+918891581416"
           className="
-            text-center py-2.5 rounded-xl
-            border border-green-600 text-green-800 font-medium
+            text-center py-3 rounded-xl
+            border border-[#5a6f4d] text-[#2f3a2f] font-medium
+            hover:bg-[#5a6f4d] hover:text-white transition-colors
           "
         >
           Call
@@ -46,8 +31,9 @@ export default function ContactCard({ property }) {
           target="_blank"
           rel="noreferrer"
           className="
-            text-center py-2.5 rounded-xl
-            bg-green-600 text-white font-medium
+            text-center py-3 rounded-xl
+            bg-[#5a6f4d] text-white font-semibold
+            hover:opacity-90 transition-opacity
           "
         >
           WhatsApp

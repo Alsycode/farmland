@@ -1,9 +1,13 @@
 import React from 'react';
 import PropertyCard from './PropertyCard';
 
-export default function PropertyList({ items = [], view = 'grid' }) {
+export default function PropertyList({
+  items = [],
+  view = 'grid',
+  favoriteIds = new Set()
+}) {
   if (!items.length) {
-    return <div className="text-green-700">No properties found.</div>;
+    return <div className="text-gray-500">No properties found.</div>;
   }
 
   if (view === 'list') {
@@ -13,34 +17,42 @@ export default function PropertyList({ items = [], view = 'grid' }) {
           <div
             key={p._id}
             className="
-              flex gap-6 p-5 rounded-2xl bg-[#eef4ee]
-              shadow-[4px_4px_8px_#cfd8cf,-4px_-4px_8px_#ffffff]
+              flex gap-6 p-6
+              bg-white rounded-2xl
+              border border-gray-200
             "
           >
             <img
-              src={p.images?.[0]?.url}
+              src={p.images?.[0]?.url || '/Farmland-Ownership.jpg'}
               alt={p.title}
-              className="w-48 h-32 object-cover rounded-xl"
+              className="w-56 h-36 object-cover rounded-xl"
             />
 
             <div className="flex-1">
-              <h3 className="font-semibold text-lg text-green-900">
-                {p.title}
-              </h3>
-              <div className="text-sm text-green-700">
-                ₹{p.price?.toLocaleString()} • {p.area} {p.unit}
+              <div className="flex justify-between items-start">
+                <h3 className="font-semibold text-lg text-gray-900">
+                  {p.title}
+                </h3>
+                <span className="text-orange-500 font-semibold">
+                  ₹{p.price?.toLocaleString()}
+                </span>
               </div>
-              <p className="mt-2 text-green-800 text-sm">
-                {p.description?.slice(0, 160)}
+
+              <p className="text-sm text-gray-500 mt-1">
+                {p.address}
+              </p>
+
+              <p className="mt-3 text-sm text-gray-600 line-clamp-2">
+                {p.description}
               </p>
             </div>
 
             <a
               href={`/properties/${p._id}`}
               className="
-                self-start px-4 py-2 rounded-xl text-white text-sm
-                bg-green-600
-                shadow-[2px_2px_4px_#9fbfa2,-2px_-2px_4px_#dff1e2]
+                self-center px-5 py-2.5
+                rounded-xl text-sm font-medium
+                bg-gray-900 text-white
               "
             >
               View
@@ -52,8 +64,14 @@ export default function PropertyList({ items = [], view = 'grid' }) {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {items.map(p => <PropertyCard key={p._id} property={p} />)}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {items.map(p => (
+        <PropertyCard
+          key={p._id}
+          property={p}
+          isFavorited={favoriteIds.has(String(p._id))}
+        />
+      ))}
     </div>
   );
 }

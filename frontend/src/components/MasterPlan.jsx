@@ -3,8 +3,8 @@ import React, { useEffect, useState } from "react";
 export default function MasterPlan({ src, alt = "Master plan" }) {
   const imgSrc = src || "/masterPlan.png";
   const [open, setOpen] = useState(false);
-
-  // Close modal on ESC key
+console.log("srccccc",src)
+  // Close modal on ESC key (UNCHANGED)
   useEffect(() => {
     function handleKey(e) {
       if (e.key === "Escape") setOpen(false);
@@ -15,22 +15,25 @@ export default function MasterPlan({ src, alt = "Master plan" }) {
 
   return (
     <>
-      {/* ===== MASTER PLAN CARD ===== */}
+      {/* ================= MASTER PLAN CARD ================= */}
       <section
         className="
-          bg-[#eef4ee] rounded-3xl p-6
-          shadow-[8px_8px_16px_#cfd8cf,-8px_-8px_16px_#ffffff]
+          bg-white rounded-3xl p-6
+          border border-emerald-100
+          shadow-sm
         "
       >
-        <h2 className="text-xl font-semibold text-green-900 mb-4">
+        <h2 className="text-xl font-semibold text-emerald-900 mb-4">
           Master Plan
         </h2>
 
         <div
           className="
-            relative rounded-2xl p-3 bg-[#eef4ee]
-            shadow-[inset_6px_6px_12px_#cfd8cf,inset_-6px_-6px_12px_#ffffff]
-            flex justify-center cursor-zoom-in group
+            relative rounded-2xl overflow-hidden
+            bg-emerald-50
+            border border-emerald-100
+            cursor-zoom-in
+            group
           "
           onClick={() => setOpen(true)}
         >
@@ -38,7 +41,7 @@ export default function MasterPlan({ src, alt = "Master plan" }) {
             src={imgSrc}
             alt={alt}
             className="
-              max-w-full h-auto rounded-xl
+              w-full h-auto rounded-2xl
               transition-transform duration-300
               group-hover:scale-[1.02]
             "
@@ -48,8 +51,10 @@ export default function MasterPlan({ src, alt = "Master plan" }) {
           {/* Hover hint */}
           <div
             className="
-              absolute inset-0 flex items-center justify-center
-              bg-black/0 group-hover:bg-black/30
+              absolute inset-0
+              flex items-center justify-center
+              bg-black/0
+              group-hover:bg-black/30
               transition
             "
           >
@@ -66,7 +71,7 @@ export default function MasterPlan({ src, alt = "Master plan" }) {
         </div>
       </section>
 
-      {/* ===== FULLSCREEN MODAL ===== */}
+      {/* ================= FULLSCREEN MODAL ================= */}
       {open && (
         <div
           className="
@@ -80,8 +85,9 @@ export default function MasterPlan({ src, alt = "Master plan" }) {
           <div
             className="
               relative w-full max-w-6xl max-h-full
-              bg-[#eef4ee] rounded-3xl p-4
-              shadow-[10px_10px_20px_#00000055]
+              bg-white rounded-3xl p-4
+              border border-emerald-100
+              shadow-lg
             "
             onClick={(e) => e.stopPropagation()}
           >
@@ -91,8 +97,11 @@ export default function MasterPlan({ src, alt = "Master plan" }) {
               className="
                 absolute top-3 right-3
                 w-10 h-10 rounded-full
-                bg-[#eef4ee] text-green-800 font-bold
-                shadow-[4px_4px_8px_#cfd8cf,-4px_-4px_8px_#ffffff]
+                bg-white
+                border border-emerald-100
+                text-emerald-700 font-bold
+                hover:bg-emerald-50
+                transition
               "
               aria-label="Close"
             >

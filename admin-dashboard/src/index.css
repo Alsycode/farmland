@@ -3,3 +3,14 @@
 body {
   @apply bg-gray-50 text-gray-900;
 }
+
+/* Fix invisible toolbar icons in material-dark theme */
+.e-richtexteditor .e-rte-toolbar .e-toolbar-item .e-tbar-btn .e-icons {
+  color: #e0e0e0 !important;  /* Light gray - adjust as needed (e.g., #ffffff for pure white) */
+}
+
+/* Also cover hover/active states for better visibility */
+.e-richtexteditor .e-rte-toolbar .e-toolbar-item .e-tbar-btn:hover .e-icons,
+.e-richtexteditor .e-rte-toolbar .e-toolbar-item .e-tbar-btn.e-active .e-icons {
+  color: #ffffff !important;
+}

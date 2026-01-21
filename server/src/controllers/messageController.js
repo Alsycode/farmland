@@ -64,12 +64,12 @@ exports.listMessages = async (req, res, next) => {
 
     // Exclude messages deleted by this user
     filter.deletedBy = { $ne: req.user._id };
-
+console.log("filters",filter)
     const [items, total] = await Promise.all([
       Message.find(filter).populate('from', 'name email').populate('to', 'name email').populate('property', 'title').sort({ createdAt: -1 }).skip((p - 1) * l).limit(l),
       Message.countDocuments(filter)
     ]);
-
+console.log("itemss",items)
     return res.json({ ok: true, meta: { page: p, perPage: l, total, totalPages: Math.ceil(total / l) }, items });
   } catch (err) {
     return next(err);

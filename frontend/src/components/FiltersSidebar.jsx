@@ -1,7 +1,5 @@
-// path: src/components/FiltersSidebar.jsx
+// src/components/FiltersSidebar.jsx
 import React, { useState } from "react";
-
-/* ================= CONSTANTS ================= */
 
 const LISTING_TYPES = [
   { key: "featured", label: "Featured" },
@@ -9,20 +7,65 @@ const LISTING_TYPES = [
   { key: "upcoming", label: "Recently Added" }
 ];
 
-const FACILITIES = [
+const AMENITIES = [
   { key: "water", label: "Water" },
   { key: "electricity", label: "Electricity" },
   { key: "road", label: "Road Access" },
   { key: "fencing", label: "Fencing" }
 ];
 
+const FACILITIES = [
+  { key: "security", label: "Security" },
+  { key: "farm-house", label: "Farm House" },
+  { key: "water-storage", label: "Water Storage" },
+];
+
 const AREA_UNITS = {
-  acre: { label: "Acres", factor: 1, max: 50 },
-  cent: { label: "Cents", factor: 1 / 100, max: 5000 },
-  gunta: { label: "Guntas", factor: 1 / 40, max: 2000 }
+  acre: { label: "Acres", factor: 1, max: 50, min: 0 },
+  cent: { label: "Cents", factor: 1 / 100, max: 5000, min: 0 },
+  gunta: { label: "Guntas", factor: 1 / 40, max: 2000, min: 5 }
 };
 
-/* ================= COMPONENT ================= */
+// Hardcoded list of all Indian states and union territories (alphabetical)
+const ALL_STATES = [
+  "All States",
+  "Andaman and Nicobar Islands",
+  "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chandigarh",
+  "Chhattisgarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jammu and Kashmir",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Ladakh",
+  "Lakshadweep",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Puducherry",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal"
+];
 
 export default function FiltersSidebar({
   onApply,
@@ -31,13 +74,13 @@ export default function FiltersSidebar({
 }) {
   const [listingType, setListingType] = useState(initialFilters.listingType || []);
   const [facilities, setFacilities] = useState(initialFilters.facilities || []);
-
+  const [amenities, setAmenities] = useState(initialFilters.amenities || []);
   const [priceMin, setPriceMin] = useState(initialFilters.minPrice || 0);
   const [priceMax, setPriceMax] = useState(initialFilters.maxPrice || 50000000);
-
   const [areaUnit, setAreaUnit] = useState("acre");
   const [areaMin, setAreaMin] = useState(initialFilters.minArea || 0);
   const [areaMax, setAreaMax] = useState(initialFilters.maxArea || 10);
+  const [selectedState, setSelectedState] = useState(initialFilters.state || "All States");
 
   function toggle(value, list, setter) {
     setter(
@@ -55,37 +98,46 @@ export default function FiltersSidebar({
     onApply({
       listingType: listingType.length ? listingType : undefined,
       facilities: facilities.length ? facilities : undefined,
+      amenities: amenities.length ? amenities : undefined,
       minPrice: priceMin || undefined,
       maxPrice: priceMax || undefined,
       minArea: areaMin ? normalizeArea(areaMin) : undefined,
-      maxArea: areaMax ? normalizeArea(areaMax) : undefined
+      maxArea: areaMax ? normalizeArea(areaMax) : undefined,
+      state: selectedState === "All States" ? undefined : selectedState,
     });
   }
 
   function resetFilters() {
     setListingType([]);
     setFacilities([]);
+    setAmenities([]);
     setPriceMin(0);
     setPriceMax(50000000);
     setAreaUnit("acre");
     setAreaMin(0);
     setAreaMax(10);
+    setSelectedState("All States");
     onReset();
   }
 
   return (
-    <aside
-      className="
-        p-6 rounded-3xl
-        bg-[#eef2df]
-        border border-[#d7decf]
-        shadow-[6px_6px_14px_rgba(163,175,147,0.55)]
-        space-y-6
-      "
-    >
-      <h3 className="text-lg font-semibold text-[#2f3a2f]">
-        Filters
-      </h3>
+    <aside className="p-6 rounded-2xl bg-white border border-gray-100 shadow-sm space-y-6">
+      <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
+
+      {/* STATE DROPDOWN */}
+      <FilterBlock title="State">
+        <select
+          value={selectedState}
+          onChange={(e) => setSelectedState(e.target.value)}
+          className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-900 focus:outline-none focus:border-[#1d533f]/60 focus:ring-1 focus:ring-[#1d533f]/30"
+        >
+          {ALL_STATES.map((state) => (
+            <option key={state} value={state}>
+              {state}
+            </option>
+          ))}
+        </select>
+      </FilterBlock>
 
       {/* CATEGORY */}
       <FilterBlock title="Category">
@@ -99,7 +151,19 @@ export default function FiltersSidebar({
         ))}
       </FilterBlock>
 
-      {/* FACILITIES */}
+      {/* Amenities */}
+      <FilterBlock title="Amenities">
+        {AMENITIES.map(f => (
+          <Checkbox
+            key={f.key}
+            checked={amenities.includes(f.key)}
+            onChange={() => toggle(f.key, amenities, setAmenities)}
+            label={f.label}
+          />
+        ))}
+      </FilterBlock>
+
+      {/* Facilities */}
       <FilterBlock title="Facilities">
         {FACILITIES.map(f => (
           <Checkbox
@@ -133,17 +197,10 @@ export default function FiltersSidebar({
             setAreaMin(0);
             setAreaMax(AREA_UNITS[e.target.value].max / 5);
           }}
-          className="
-            w-full mb-3 px-3 py-2 rounded-xl
-            bg-[#eef2df]
-            border border-[#d7decf]
-            text-sm
-          "
+          className="w-full mb-3 px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:outline-none focus:border-[#1d533f]/60"
         >
           {Object.entries(AREA_UNITS).map(([key, u]) => (
-            <option key={key} value={key}>
-              {u.label}
-            </option>
+            <option key={key} value={key}>{u.label}</option>
           ))}
         </select>
 
@@ -162,23 +219,13 @@ export default function FiltersSidebar({
       <div className="flex gap-3 pt-2">
         <button
           onClick={applyFilters}
-          className="
-            flex-1 py-2 rounded-xl text-sm font-semibold text-white
-            bg-[#5a6f4d]
-            shadow-[6px_6px_14px_rgba(90,111,77,0.45)]
-          "
+          className="flex-1 py-2.5 rounded-xl text-sm font-medium text-white bg-[#1d533f] hover:bg-[#18432f] transition-colors"
         >
-          Apply
+          Apply Filters
         </button>
-
         <button
           onClick={resetFilters}
-          className="
-            flex-1 py-2 rounded-xl text-sm
-            text-[#3f4f3f]
-            bg-[#eef2df]
-            shadow-[4px_4px_10px_rgba(163,175,147,0.55)]
-          "
+          className="flex-1 py-2.5 rounded-xl text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors"
         >
           Reset
         </button>
@@ -187,14 +234,10 @@ export default function FiltersSidebar({
   );
 }
 
-/* ================= HELPERS ================= */
-
 function FilterBlock({ title, children }) {
   return (
     <div>
-      <p className="text-sm font-medium text-[#3f4f3f] mb-3">
-        {title}
-      </p>
+      <p className="text-sm font-medium text-gray-700 mb-3">{title}</p>
       <div className="space-y-3">{children}</div>
     </div>
   );
@@ -202,49 +245,39 @@ function FilterBlock({ title, children }) {
 
 function Checkbox({ checked, onChange, label }) {
   return (
-    <label className="flex items-center gap-2 text-sm text-[#6b7a5e]">
-      <input type="checkbox" checked={checked} onChange={onChange} />
-      {label}
+    <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        className="h-4 w-4 rounded border-gray-300 text-[#1d533f] focus:ring-[#1d533f]/30"
+      />
+      <span>{label}</span>
     </label>
   );
 }
 
-/* ================= DUAL-THUMB SLIDER ================= */
-
-/* ================= DUAL-THUMB SLIDER (FIXED) ================= */
 function RangeSlider({
-  min,
-  max,
-  step,
-  minValue,
-  maxValue,
-  onMinChange,
-  onMaxChange,
+  min, max, step, minValue, maxValue, onMinChange, onMaxChange,
 }) {
-  // We keep the values as provided – we do NOT force min ≤ max here
-  // (you can change this if you never want them to cross)
   const leftPercent = ((minValue - min) / (max - min)) * 100;
   const rightPercent = ((maxValue - min) / (max - min)) * 100;
-
-  const [activeThumb, setActiveThumb] = useState(null); // "min" | "max" | null
+  const [activeThumb, setActiveThumb] = useState(null);
 
   const handleMin = (e) => {
     let newVal = Number(e.target.value);
-    // Optional: prevent min from going past max
     if (newVal > maxValue - step) newVal = maxValue - step;
     onMinChange(newVal);
   };
 
   const handleMax = (e) => {
     let newVal = Number(e.target.value);
-    // Optional: prevent max from going below min
     if (newVal < minValue + step) newVal = minValue + step;
     onMaxChange(newVal);
   };
 
   return (
     <div className="space-y-4">
-      {/* Manual number inputs */}
       <div className="flex gap-2">
         <input
           type="number"
@@ -255,7 +288,7 @@ function RangeSlider({
             if (val > maxValue) val = maxValue;
             onMinChange(val);
           }}
-          className="w-1/2 px-3 py-2 rounded-xl bg-[#eef2df] border border-[#d7decf] text-sm"
+          className="w-1/2 px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:outline-none focus:border-[#1d533f]/60"
           placeholder="Min"
         />
         <input
@@ -267,110 +300,76 @@ function RangeSlider({
             if (val < minValue) val = minValue;
             onMaxChange(val);
           }}
-          className="w-1/2 px-3 py-2 rounded-xl bg-[#eef2df] border border-[#d7decf] text-sm"
+          className="w-1/2 px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-900 focus:outline-none focus:border-[#1d533f]/60"
           placeholder="Max"
         />
       </div>
 
-      {/* Slider container */}
-      <div className="relative h-12 px-3 select-none">
-        {/* Background track */}
-        <div className="absolute inset-y-5 left-0 right-0 rounded-full bg-[#d7decf]" />
-
-        {/* Filled track between thumbs */}
+      <div className="relative h-10 px-1 select-none">
+        <div className="absolute inset-y-4 left-0 right-0 rounded-full bg-gray-200" />
         <div
-          className="absolute h-3 top-5 rounded-full bg-[#5a6f4d] pointer-events-none"
+          className="absolute h-2 top-5 rounded-full bg-[#1d533f] pointer-events-none"
           style={{
             left: `${Math.min(leftPercent, rightPercent)}%`,
             right: `${100 - Math.max(leftPercent, rightPercent)}%`,
           }}
         />
-
-        {/* Min slider (lower thumb) */}
         <input
           type="range"
-          min={min}
-          max={max}
-          step={step}
+          min={min} max={max} step={step}
           value={minValue}
           onChange={handleMin}
           onMouseDown={() => setActiveThumb("min")}
           onTouchStart={() => setActiveThumb("min")}
-          className="slider-thumb slider-min"
-          style={{
-            zIndex: activeThumb === "min" ? 10 : activeThumb === "max" ? 8 : 9,
-          }}
+          className="slider-thumb slider-min absolute inset-0 w-full"
+          style={{ zIndex: activeThumb === "min" ? 10 : activeThumb === "max" ? 8 : 9 }}
         />
-
-        {/* Max slider (upper thumb) */}
         <input
           type="range"
-          min={min}
-          max={max}
-          step={step}
+          min={min} max={max} step={step}
           value={maxValue}
           onChange={handleMax}
           onMouseDown={() => setActiveThumb("max")}
           onTouchStart={() => setActiveThumb("max")}
-          className="slider-thumb slider-max"
-          style={{
-            zIndex: activeThumb === "max" ? 10 : activeThumb === "min" ? 8 : 9,
-          }}
+          className="slider-thumb slider-max absolute inset-0 w-full"
+          style={{ zIndex: activeThumb === "max" ? 10 : activeThumb === "min" ? 8 : 9 }}
         />
-
-        {/* Global styles for the thumbs & track */}
         <style jsx>{`
           .slider-thumb {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
             background: transparent;
             appearance: none;
             cursor: pointer;
-            pointer-events: none; /* important: only thumb gets events */
+            pointer-events: none;
           }
-
-          /* Thumb styling */
           .slider-thumb::-webkit-slider-thumb {
-            pointer-events: all; /* re-enable events on thumb */
+            pointer-events: all;
             appearance: none;
-            height: 28px;
-            width: 28px;
+            height: 20px;
+            width: 20px;
             border-radius: 50%;
-            background: #5a6f4d;
-            border: 4px solid white;
-            box-shadow: 0 4px 12px rgba(90, 111, 77, 0.6);
+            background: #1d533f;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(29, 83, 63, 0.4);
             cursor: grab;
           }
-
           .slider-thumb:active::-webkit-slider-thumb {
             cursor: grabbing;
             transform: scale(1.15);
           }
-
           .slider-thumb::-moz-range-thumb {
             pointer-events: all;
-            height: 24px;
-            width: 24px;
+            height: 20px;
+            width: 20px;
             border-radius: 50%;
-            background: #5a6f4d;
-            border: 4px solid white;
-            box-shadow: 0 4px 12px rgba(90, 111, 77, 0.6);
+            background: #1d533f;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(29, 83, 63, 0.4);
             cursor: grab;
           }
-
-          /* Hide the default track */
-          .slider-thumb::-webkit-slider-runnable-track {
-            background: transparent;
-          }
-          .slider-thumb::-moz-range-track {
-            background: transparent;
-          }
+          .slider-thumb::-webkit-slider-runnable-track { background: transparent; }
+          .slider-thumb::-moz-range-track { background: transparent; }
         `}</style>
       </div>
     </div>
   );
 }
-

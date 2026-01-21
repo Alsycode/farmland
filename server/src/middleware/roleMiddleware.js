@@ -15,11 +15,25 @@ const ApiError = require('../utils/ApiError');
  */
 exports.requireRole = (...allowedRoles) => {
   return (req, res, next) => {
+    console.log("DEBUG - req.user:", req.user);
+    console.log("DEBUG - req.user?.role:", req.user?.role);
+    console.log("DEBUG - typeof req.user?.role:", typeof req.user?.role);
+
     if (!req.user || !req.user.role) {
       return next(new ApiError(401, 'Authentication required'));
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    // Force to string and trim + lowercase for safety
+    const userRole = String(req.user.role || '').trim().toLowerCase();
+
+    // Also normalize allowed roles
+    const normalizedAllowed = allowedRoles.map(r => String(r).trim().toLowerCase());
+
+    console.log("DEBUG - normalized user role:", userRole);
+    console.log("DEBUG - normalized allowed:", normalizedAllowed);
+    console.log("DEBUG - includes?", normalizedAllowed.includes(userRole));
+
+    if (!normalizedAllowed.includes(userRole)) {
       return next(
         new ApiError(
           403,

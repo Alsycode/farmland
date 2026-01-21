@@ -8,6 +8,8 @@ const optionalAuth = require("../middleware/optionalAuth")
 const asyncHandler = require('../middleware/asyncHandler');
 const { validate } = require('../middleware/validation');
 const { authenticate, requireRole } = require('../middleware/authMiddleware');
+const { propertyValidators } = require('../validators/propertyValidators');
+const r2Upload = require('../middleware/r2Upload');
 const {
   createProperty,
   getProperty,
@@ -61,44 +63,27 @@ const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } }); // 5M
  */
 
 // Create property (auth: any authenticated user)
+// router.post(
+//   '/',
+//   authenticate,
+//   upload.fields([
+//     { name: 'images', maxCount: 6 },
+//     { name: 'masterPlan', maxCount: 1 },
+//     { name: 'descriptionFile', maxCount: 1 }
+//   ]),
+//   propertyValidators,
+//   validate,
+//   asyncHandler(createProperty)
+// );
+
 router.post(
   '/',
   authenticate,
-
-  [
-    body('title')
-      .isLength({ min: 3 })
-      .withMessage('Title must be at least 3 characters'),
-
-    body('description')
-      .isLength({ min: 50 })
-      .withMessage('Description must be at least 50 characters'),
-
-    body('price')
-      .isNumeric()
-      .withMessage('Price is required and must be numeric'),
-
-    body('seoTitle')
-      .isLength({ min: 10, max: 60 })
-      .withMessage('SEO title must be 10–60 characters'),
-
-    body('seoDescription')
-      .isLength({ min: 50, max: 160 })
-      .withMessage('SEO description must be 50–160 characters'),
-
-    body('status')
-      .optional()
-      .isIn(['draft', 'published'])
-      .withMessage('Invalid status'),
-
-    validate
-  ],
-
-  upload.array('images', 6),
-
+  r2Upload,  // ✅ Use new R2 middleware
+  propertyValidators,
+  validate,
   asyncHandler(createProperty)
 );
-
 // Get property by id (public)
 router.get(
   '/type/trending',

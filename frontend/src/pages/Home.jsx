@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import PropertySection from "../components/PropertySection";
 import TestimonialCarousel from "../components/tesimonialCarousal";
 import HomeBlogSlider from "../components/HomeBlogSlider";
-import StatsCounter from "../components/StatsCounter";
 import propertyService from "../services/propertyService";
 
 /* ================= MOTION ================= */
@@ -29,6 +28,37 @@ const fadeUp = {
     }
   }
 };
+
+/* ================= HERO LOADING OVERLAY ================= */
+
+function HeroLoadingOverlay() {
+  return (
+    <div
+      className="
+        absolute inset-0 z-20
+        flex items-center justify-center
+        bg-[#1d533f]/50
+        backdrop-blur-sm
+      "
+      aria-busy="true"
+      aria-label="Loading hero"
+    >
+      <div className="flex flex-col items-center gap-4">
+        {/* Soft pulse animation */}
+        <div className="relative">
+          <div className="h-16 w-16 rounded-full bg-emerald-300/30 animate-ping" />
+          <div className="absolute inset-0 h-16 w-16 rounded-full bg-emerald-400/60" />
+        </div>
+
+        <p className="text-sm tracking-wide text-emerald-100">
+          Preparing farmland listings…
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ================= PAGE ================= */
 
 export default function Home() {
   const [featured, setFeatured] = useState([]);
@@ -66,93 +96,91 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="bg-[#eef2df] text-[#2f3a2f] min-h-screen">
-      <main className="max-w-7xl mx-auto px-6 lg:px-12 py-24 space-y-32">
+    <div className="bg-emerald-50 text-gray-800 min-h-screen">
+      {/* ================= HERO ================= */}
+      <section className="relative flex min-h-screen items-center justify-center px-6 pt-28 overflow-hidden">
+        {/* Background */}
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef"
+            alt="Farmland"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-emerald-900/40" />
+        </div>
 
-        {/* ================= HERO ================= */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-          <motion.div
-            className="lg:col-span-6 space-y-8"
-            variants={containerStagger}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
+        {/* Loading animation */}
+        {loading && <HeroLoadingOverlay />}
+
+        {/* Hero content */}
+        <motion.div
+          className="relative z-10 mx-auto max-w-3xl space-y-8 text-center text-white"
+          variants={containerStagger}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+        >
+          <motion.span
+            variants={fadeUp}
+            className="inline-block text-sm tracking-wide text-emerald-200"
           >
-            <motion.span
-              variants={fadeUp}
-              className="inline-block text-sm tracking-wide text-[#6b7a5e]"
-            >
-              Discover Land
-            </motion.span>
+            Discover Land
+          </motion.span>
 
-            <motion.h1
-              variants={fadeUp}
-              className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight"
-            >
-              Find farmland
-              <br />
-              <span className="text-[#5a6f4d]">
-                for your future
-              </span>
-            </motion.h1>
+          <motion.h1
+            variants={fadeUp}
+            className="text-4xl font-semibold leading-tight md:text-5xl"
+          >
+            Discover fertile farmland
+            <br />
+            <span className="text-emerald-300">
+              for a sustainable future
+            </span>
+          </motion.h1>
 
-            <motion.p
-              variants={fadeUp}
-              className="text-base text-[#5f6f5f] leading-relaxed max-w-lg"
-            >
-              Verified farmland listings with direct owners, transparent
-              processes, and long-term value in mind.
-            </motion.p>
+          <motion.p
+            variants={fadeUp}
+            className="mx-auto max-w-xl text-base text-emerald-100"
+          >
+            Buy verified agricultural land with clear titles, water access,
+            and long-term value.
+          </motion.p>
 
-            <motion.div
-              variants={fadeUp}
-              className="flex gap-6 pt-6"
+          <motion.div
+            variants={fadeUp}
+            className="flex flex-col items-center gap-4 pt-4 sm:flex-row sm:justify-center"
+          >
+            <Link
+              to="/search"
+              className="
+                px-7 py-3 rounded-xl
+                bg-emerald-700
+                text-white font-medium
+                hover:bg-emerald-800
+                transition
+              "
             >
-              <Link
-                to="/search"
-                className="
-                  px-7 py-3 rounded-xl
-                  bg-[#5a6f4d]
-                  text-white
-                  font-medium
-                  hover:bg-[#4f6443]
-                  transition
-                "
-              >
-                Browse Properties
-              </Link>
+              Browse Properties
+            </Link>
 
-              <Link
-                to="/explore"
-                className="
-                  px-7 py-3 rounded-xl
-                  border border-[#c8d2be]
-                  text-[#2f3a2f]
-                  font-medium
-                  hover:bg-[#f4f7ec]
-                  transition
-                "
-              >
-                Explore Map
-              </Link>
-            </motion.div>
+            <Link
+              to="/explore"
+              className="
+                px-7 py-3 rounded-xl
+                border border-white/40
+                text-white font-medium
+                hover:bg-white/10
+                transition
+              "
+            >
+              Explore Map
+            </Link>
           </motion.div>
+        </motion.div>
+      </section>
 
-          {/* Visual block (same as About) */}
-         <div className="lg:col-span-6 relative">
-  <div
-    className="
-      rounded-3xl overflow-hidden
-      bg-[url('/Farmland-Ownership.jpg')]  /* path from public/ */
-      bg-cover bg-center bg-no-repeat
-      aspect-[4/3]
-    "
-  />
-</div>
-
-        </section>
-
-        {/* ================= PROPERTY SECTIONS ================= */}
+      {/* ================= MAIN CONTENT ================= */}
+      <main className="mx-auto px-6 lg:px-12 py-12 space-y-12">
         <PropertySection
           title="Featured Properties"
           link="/search?featured=true"
@@ -177,13 +205,8 @@ export default function Home() {
           error={error}
         />
 
-        {/* ================= CONTENT SECTIONS ================= */}
         <HomeBlogSlider />
-
         <TestimonialCarousel />
-
-        <StatsCounter />
-
       </main>
     </div>
   );

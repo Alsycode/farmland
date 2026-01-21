@@ -1,7 +1,7 @@
 // path: src/services/propertyService.js
 import api from './apiClient';
 
-/**
+/**s
  * propertyService
  * - list(params) => GET /properties
  * - get(id) => GET /properties/:id
@@ -21,12 +21,12 @@ function get(id) {
   return api.get(`/properties/${id}`).then(res => res.data);
 }
 
-function create(formData) {
-  // send multipart/form-data; axios will set headers automatically when FormData passed
-  return api.post('/properties', formData, {
+function create(formData, builderId) {
+  return api.post(`/properties?builderId=${builderId}`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   }).then(res => res.data);
 }
+
 
 function update(id, formData) {
   return api.put(`/properties/${id}`, formData, {

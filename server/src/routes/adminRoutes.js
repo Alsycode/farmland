@@ -27,7 +27,11 @@ router.get(
   ],
   asyncHandler(adminController.listUsers)
 );
-
+router.get(
+  '/users/:id/details',
+  [ param('id').isMongoId().withMessage('Invalid user id'), validate ],
+  asyncHandler(adminController.getUserDetails)
+);
 /**
  * GET /api/admin/users/:id
  */

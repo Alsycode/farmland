@@ -1,14 +1,18 @@
 const express = require('express');
-const { query } = require('express-validator');
+const { body, param, query } = require('express-validator');
 
 const asyncHandler = require('../middleware/asyncHandler');
 const { validate } = require('../middleware/validation');
 const { authenticate, requireRole } = require('../middleware/authMiddleware');
 
-const {
-  listPackages
-} = require('../controllers/packageController');
 
+const {
+  listPackages,
+  getPackageById,
+  createPackage,
+  updatePackage,
+  deletePackage
+} = require('../controllers/packageController');
 const router = express.Router();
 
 /**
@@ -28,6 +32,47 @@ router.get(
   ],
 
   asyncHandler(listPackages)
+);
+
+router.get(
+  '/:id',
+  authenticate,
+  requireRole('admin', 'manager'),
+  [param('id').isMongoId(), validate],
+  asyncHandler(getPackageById)
+);
+
+/* ================= CREATE ================= */
+router.post(
+  '/',
+  authenticate,
+  requireRole('admin'),
+  [
+    body('name').notEmpty(),
+    body('price').isNumeric(),
+    body('durationDays').isInt({ min: 1 }),
+    body('limits.maxImages').isInt({ min: 1 }),
+    validate
+  ],
+  asyncHandler(createPackage)
+);
+
+/* ================= UPDATE ================= */
+router.put(
+  '/:id',
+  authenticate,
+  requireRole('admin'),
+  [param('id').isMongoId(), validate],
+  asyncHandler(updatePackage)
+);
+
+/* ================= DELETE ================= */
+router.delete(
+  '/:id',
+  authenticate,
+  requireRole('admin'),
+  [param('id').isMongoId(), validate],
+  asyncHandler(deletePackage)
 );
 
 module.exports = router;

@@ -11,6 +11,7 @@ const messageSchema = new mongoose.Schema({
   subject: { type: String },
   body: { type: String, required: true },
   read: { type: Boolean, default: false },
+  booking: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking' },
   createdAt: { type: Date, default: Date.now }
 }, {
   collection: 'messages'

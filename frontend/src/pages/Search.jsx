@@ -1,12 +1,17 @@
-// path: src/pages/Search.jsx
 import React, { useEffect, useState } from 'react';
 import propertyService from '../services/propertyService';
+import favoriteService from '../services/favoriteService';
+import { useAuth } from '../context/AuthContext';
+
 import SearchForm from '../components/SearchForm';
 import FiltersSidebar from '../components/FiltersSidebar';
 import PropertyList from '../components/PropertyList';
 import Pagination from '../components/Pagination';
+import Breadcrumbs from "../components/Breadcrumbs";
 
 export default function Search() {
+  const { user } = useAuth();
+
   const [filters, setFilters] = useState({});
   const [q, setQ] = useState('');
   const [view, setView] = useState('grid');
@@ -18,9 +23,12 @@ export default function Search() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const [favoriteIds, setFavoriteIds] = useState(new Set());
+  const [availableStates, setAvailableStates] = useState([]);
+
   function buildParams() {
     const params = { page, limit };
-    if (q) params.q = q;
+    if (q?.trim()) params.q = q.trim();
 
     Object.entries(filters).forEach(([key, value]) => {
       if (!value) return;
@@ -49,178 +57,176 @@ export default function Search() {
   }
 
   useEffect(() => {
+    if (!user) {
+      setFavoriteIds(new Set());
+      return;
+    }
+
+    async function loadFavorites() {
+      try {
+        const res = await favoriteService.list({ limit: 500 });
+        const favs = res.items || [];
+        const ids = new Set(
+          favs.map(f => String(f.property?._id || f.property))
+        );
+        setFavoriteIds(ids);
+      } catch {}
+    }
+
+    loadFavorites();
+  }, [user]);
+
+  useEffect(() => {
+    const states = new Set();
+    items.forEach(p => {
+      if (p.address) {
+        const parts = p.address.split(',').map(v => v.trim());
+        const state = parts[parts.length - 1];
+        if (state) states.add(state);
+      }
+    });
+    setAvailableStates(['All States', ...Array.from(states).sort()]);
+  }, [items]);
+
+  useEffect(() => {
     fetchList();
     // eslint-disable-next-line
   }, [page, filters, q]);
 
-  /* ================= SKELETON COMPONENT ================= */
-  const PropertySkeleton = () => (
-    <div className="rounded-2xl overflow-hidden bg-[#eef2df] shadow-[6px_6px_14px_rgba(163,175,147,0.55)] animate-pulse">
-      {/* Image */}
-      <div className="aspect-[4/3] bg-[#d7decf]/60" />
-
-      {/* Content */}
-      <div className="p-6 space-y-4">
-        <div className="h-7 w-4/5 bg-[#d7decf]/70 rounded-lg" />
-        <div className="h-5 w-3/5 bg-[#d7decf]/50 rounded" />
-        <div className="space-y-2">
-          <div className="h-4 w-full bg-[#d7decf]/40 rounded" />
-          <div className="h-4 w-11/12 bg-[#d7decf]/40 rounded" />
-          <div className="h-4 w-9/12 bg-[#d7decf]/40 rounded" />
-        </div>
-
-        <div className="flex justify-between items-center pt-4">
-          <div className="h-9 w-36 bg-[#d7decf]/70 rounded-xl" />
-          <div className="h-10 w-24 bg-[#5a6f4d]/30 rounded-xl" />
-        </div>
-      </div>
-    </div>
-  );
-
-  const ListViewSkeleton = () => (
-    <div className="flex gap-6 p-6 rounded-2xl bg-[#eef2df] shadow-[6px_6px_14px_rgba(163,175,147,0.55)] animate-pulse">
-      <div className="w-56 h-40 bg-[#d7decf]/60 rounded-xl flex-shrink-0" />
-      <div className="flex-1 space-y-4">
-        <div className="h-8 w-3/4 bg-[#d7decf]/70 rounded-lg" />
-        <div className="h-6 w-1/2 bg-[#d7decf]/50 rounded" />
-        <div className="space-y-2">
-          <div className="h-4 w-full bg-[#d7decf]/40 rounded" />
-          <div className="h-4 w-full bg-[#d7decf]/40 rounded" />
-          <div className="h-4 w-5/6 bg-[#d7decf]/40 rounded" />
-        </div>
-        <div className="h-10 w-28 bg-[#5a6f4d]/30 rounded-xl self-start mt-4" />
-      </div>
-    </div>
-  );
-
   return (
-    <div className="bg-[#eef2df] min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <div className="bg-[#ecfdf5] min-h-screen">
 
-        {/* FILTERS SIDEBAR */}
-        <div className="lg:sticky lg:top-24 h-fit">
-          <FiltersSidebar
-            initialFilters={filters}
-            onApply={(f) => {
-              setFilters(f);
-              setPage(1);
-            }}
-            onReset={() => {
-              setFilters({});
-              setPage(1);
-            }}
-          />
-        </div>
+      {/* ================= PAGE HEADER ================= */}
+  {/* ================= PAGE HEADER ================= */}
+<header className="bg-gradient-to-b from-emerald-50 to-[#ecfdf5] border-b border-emerald-100">
+  <div className="max-w-7xl mx-auto px-6 py-14">
 
-        {/* MAIN RESULTS AREA */}
-        <div className="lg:col-span-3 space-y-6">
-          {/* TOP BAR: Search + View Toggle */}
-          <div
-            className="
-              p-5 rounded-3xl bg-[#eef2df]
-              shadow-[6px_6px_14px_rgba(163,175,147,0.6)]
-              flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between
-            "
-          >
+    <Breadcrumbs />
+
+    <div className="mt-6 max-w-3xl">
+      <h1 className="text-3xl sm:text-4xl font-semibold text-emerald-900">
+        Explore Farmland Properties
+      </h1>
+
+      <p className="mt-3 text-sm text-emerald-700/80 leading-relaxed">
+        Discover agricultural land, farmland investments, and rural properties
+        tailored to your location and preferences.
+      </p>
+    </div>
+
+  </div>
+</header>
+
+
+      <div className="max-w-7xl mx-auto px-6 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+        {/* ================= FILTER SIDEBAR ================= */}
+        <aside className="lg:col-span-3">
+          <div className="sticky top-24 rounded-3xl border border-gray-200">
+            <FiltersSidebar
+              initialFilters={filters}
+              availableStates={availableStates}
+              onApply={f => {
+                setFilters(f);
+                setPage(1);
+              }}
+              onReset={() => {
+                setFilters({});
+                setPage(1);
+              }}
+            />
+          </div>
+        </aside>
+
+        {/* ================= RESULTS ================= */}
+        <section className="lg:col-span-9 space-y-8">
+
+          {/* TOP BAR */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+
             <SearchForm
               initialQuery={q}
-              onSearch={(v) => {
+              onSearch={v => {
                 setQ(v);
                 setPage(1);
               }}
             />
 
-            <div className="flex gap-3">
-              {['grid', 'list'].map((v) => (
-                <button
-                  key={v}
-                  onClick={() => setView(v)}
-                  className={`
-                    px-5 py-2.5 rounded-xl text-sm font-medium capitalize transition-all
-                    ${view === v
-                      ? 'bg-[#5a6f4d] text-white shadow-[6px_6px_14px_rgba(90,111,77,0.45)]'
-                      : 'bg-[#eef2df] text-[#3f4f3f] shadow-[4px_4px_10px_rgba(163,175,147,0.55)]'
-                    }
-                  `}
-                >
-                  {v}
-                </button>
-              ))}
+            <div className="flex items-center gap-4 text-sm">
+              <span className="text-gray-500">
+                {meta.total} results
+              </span>
+
+           <div className="flex gap-2">
+  {["grid", "list"].map((v) => (
+    <button
+      key={v}
+      onClick={() => setView(v)}
+      className={`
+        px-4 py-2 rounded-xl text-sm capitalize
+        border transition
+        focus:outline-none focus:ring-2 focus:ring-[#1d533f]/40
+        ${
+          view === v
+            ? `
+              bg-[#1d533f]
+              text-white
+              border-[#1d533f]
+              shadow-sm
+            `
+            : `
+              bg-white
+              text-gray-700
+              border-[#1d533f]/20
+              hover:bg-[#1d533f]/5
+              hover:border-[#1d533f]/40
+            `
+        }
+      `}
+    >
+      {v}
+    </button>
+  ))}
+</div>
+
             </div>
           </div>
 
-          {/* RESULTS CARD */}
-          <div
-            className="
-              rounded-3xl bg-[#eef2df]
-              shadow-[6px_6px_14px_rgba(163,175,147,0.6)]
-              overflow-hidden
-            "
-          >
-            <div className="p-8">
-              {loading ? (
-                <div className="space-y-8">
-                  {/* Responsive skeleton based on current view */}
-                  {view === 'grid' ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {[...Array(6)].map((_, i) => (
-                        <PropertySkeleton key={i} />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="space-y-6">
-                      {[...Array(6)].map((_, i) => (
-                        <ListViewSkeleton key={i} />
-                      ))}
-                    </div>
-                  )}
+          {/* LIST CONTAINER */}
+          <div className="bg-white rounded-3xl border border-gray-200 p-6">
 
-                  {/* Pagination Skeleton */}
-                  <div className="mt-10 flex flex-col sm:flex-row justify-between items-center gap-6">
-                    <div className="h-5 w-72 bg-[#d7decf]/50 rounded-lg animate-pulse" />
-                    <div className="flex gap-3">
-                      {[...Array(5)].map((_, i) => (
-                        <div key={i} className="h-10 w-10 bg-[#d7decf]/60 rounded-xl animate-pulse" />
-                      ))}
-                    </div>
-                  </div>
+            {loading ? (
+              <p className="text-gray-500">Loading…</p>
+            ) : error ? (
+              <p className="text-center text-red-600">{error}</p>
+            ) : items.length === 0 ? (
+              <p className="text-center text-gray-500">
+                No properties found.
+              </p>
+            ) : (
+              <>
+                <PropertyList
+                  items={items}
+                  view={view}
+                  favoriteIds={favoriteIds}
+                />f
+
+                {/* PAGINATION */}
+                <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-6">
+                  <span className="text-sm text-gray-500">
+                    Page {meta.page} of {meta.totalPages}
+                  </span>
+                  <Pagination
+                    page={meta.page}
+                    totalPages={meta.totalPages}
+                    onPageChange={p => setPage(p)}
+                  />
                 </div>
-              ) : error ? (
-                <p className="text-center text-red-600 font-medium">{error}</p>
-              ) : items.length === 0 ? (
-                <p className="text-center text-[#6b7a5e] text-lg">No properties found.</p>
-              ) : (
-                <>
-                  <PropertyList items={items} view={view} />
-
-                  <div className="mt-10 flex flex-col sm:flex-row justify-between items-center gap-4 text-[#3f4f3f]">
-                    <span className="text-sm">
-                      Page <strong>{meta.page}</strong> of <strong>{meta.totalPages}</strong> —{' '}
-                      <strong>{meta.total}</strong> results
-                    </span>
-                    <Pagination
-                      page={meta.page}
-                      totalPages={meta.totalPages}
-                      onPageChange={(p) => setPage(p)}
-                    />
-                  </div>
-                </>
-              )}
-            </div>
+              </>
+            )}
           </div>
-        </div>
+        </section>
       </div>
-
-      {/* Global pulse animation */}
-      <style jsx>{`
-        @keyframes pulse {
-          0%, 100% { opacity: 0.5; }
-          50% { opacity: 0.8; }
-        }
-        .animate-pulse {
-          animation: pulse 2s ease-in-out infinite;
-        }
-      `}</style>
     </div>
   );
 }

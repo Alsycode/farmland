@@ -1,4 +1,13 @@
-// path: src/scripts/seedData.js
+// src/scripts/seedData.js
+
+const mongoose = require('mongoose');
+const BUILDER_ID = "6969fb3b3066f92d4afc2a4d";
+
+const PREMIUM_PACKAGE_ID = "695795651c82dc86260ec217";
+const BASIC_PACKAGE_ID = "695795651c82dc86260ec216";
+
+const FAR_FUTURE = new Date("2026-12-31");
+
 const SPP_DESCRIPTION_HTML = `
   <div class="section intro-section">
     <h1 class="main-title">🌿 Sai Properties and Projects (SPP)</h1>
@@ -97,556 +106,626 @@ const SPP_DESCRIPTION_HTML = `
     </p>
   </div>
 `;
-const BASIC_PACKAGE = {
-  packageName: 'Basic',
-  visibility: {
-    priorityRank: 0,
-    showOnHomepage: false,
-    featured: false
-  },
-  permissions: {
-    showVideo: false,
-    showContact: false,
-    showExactLocation: false
-  }
-};
 
-const PREMIUM_PACKAGE = {
-  packageName: 'Premium',
-  visibility: {
-    priorityRank: 100,
-    showOnHomepage: true,
-    featured: true
-  },
-  permissions: {
-    showVideo: true,
-    showContact: true,
-    showExactLocation: true
-  }
-};
+// Pre-defined ObjectIds for packages (used in packageSnapshot)
+// const BASIC_PACKAGE_ID = new mongoose.Types.ObjectId('670000000000000000000001');
+// const PREMIUM_PACKAGE_ID = new mongoose.Types.ObjectId('670000000000000000000002');
+
+const now = Date.now();
 
 module.exports = {
   users: [
     {
       name: 'Admin User',
       email: 'admin@example.com',
-      password: process.env.SEED_ADMIN_PASSWORD || 's',
+      password: process.env.SEED_ADMIN_PASSWORD || 'admin123',
       role: 'admin'
     },
     {
       name: 'Manager User',
       email: 'manager@example.com',
-      password: process.env.SEED_MANAGER_PASSWORD || 'ManagerPass123!',
+      password: process.env.SEED_MANAGER_PASSWORD || 'manager123',
       role: 'manager'
     },
     {
       name: 'Alice Farmer',
       email: 'alice@example.com',
-      password: process.env.SEED_USER_PASSWORD || 'UserPass123!',
+      password: process.env.SEED_USER_PASSWORD || 'alice123',
       role: 'user'
     },
     {
       name: 'Bob Buyer',
       email: 'bob@example.com',
-      password: process.env.SEED_USER_PASSWORD || 'UserPass123!',
+      password: process.env.SEED_USER_PASSWORD || 'bob123',
       role: 'user'
     }
   ],
+
   packages: [
-  {
-    name: 'Basic',
-    description: 'Basic visibility for farmland listings',
-    price: 0,
-    durationDays: 30,
-    isActive: true,
-
-    limits: {
-      maxImages: 3,
-      maxVideos: 0
+    {
+      // _id: BASIC_PACKAGE_ID,
+      name: 'Basic',
+      description: 'Basic visibility for farmland listings',
+      price: 0,
+      durationDays: 30,
+      isActive: true,
+      limits: {
+        maxImages: 3
+      },
+      permissions: {
+        showVideo: false,
+        showContact: false,
+        showExactLocation: false
+      },
+      visibility: {
+        priorityRank: 0,
+        showOnHomepage: false,
+        featured: false
+      }
     },
+    {
+      // _id: PREMIUM_PACKAGE_ID,
+      name: 'Premium',
+      description: 'High visibility listing with video, priority ranking, and direct contact',
+      price: 4999,
+      durationDays: 90,
+      isActive: true,
+      limits: {
+        maxImages: 10
+      },
+      permissions: {
+        showVideo: true,
+        showContact: true,
+        showExactLocation: true
+      },
+      visibility: {
+        priorityRank: 100,
+        showOnHomepage: true,
+        featured: true
+      }
+    }
+  ],
 
-    features: {
-      videoAllowed: false,
-      showContact: false,
-      showExactLocation: false,
-      showDocuments: false,
-      analyticsEnabled: false
-    },
+  properties: [
+   {
+  title: "Tea Plantation Estate in Wayanad",
+  slug: "tea-plantation-estate-wayanad",
+  description: "<p>Large tea plantation estate in Wayanad hills.</p>",
 
+  price: 60000000,
+  area: 12,
+  unit: "acre",
+
+  address: "Vythiri, Wayanad District, Kerala",
+  location: {
+    type: "Point",
+    coordinates: [76.080956, 11.685357]
+  },
+
+  builder: BUILDER_ID,
+
+  images: [
+    { url: "/Farmland-Ownership.jpg", alt: "Tea plantation Wayanad" }
+  ],
+
+  amenities: ["water", "road"],
+  tags: ["tea-plantation", "hill-area"],
+
+  seoTitle: "Tea Plantation Estate in Wayanad",
+  seoDescription: "12 acre tea plantation estate in Wayanad hills.",
+
+  legal: {
+    landType: "Agricultural",
+    documentsClear: true,
+    ownershipHistoryYears: 120
+  },
+
+  idealFor: ["plantation"],
+  facing: "South",
+  waterSource: ["stream"],
+  roadType: "Tar Road",
+  electricityAvailability: true,
+
+  packageSnapshot: {
+    packageId: BASIC_PACKAGE_ID,
+    name: "Basic",
     visibility: {
       priorityRank: 0,
       showOnHomepage: false,
       featured: false
-    }
+    },
+    permissions: {
+      showVideo: false,
+      showContact: false,
+      showExactLocation: false
+    },
+    limits: { maxImages: 3 },
+    expiresAt: FAR_FUTURE
   },
 
-  {
-    name: 'Premium',
-    description: 'High visibility listing with video, priority ranking, and direct contact',
-    price: 4999,
-    durationDays: 90,
-    isActive: true,
+  status: "published"
+},{
+  title: "Managed Farm Plots Near Tumkur",
+  slug: "managed-farm-plots-tumkur",
+  description: "<p>2 acre managed farm plots with professional maintenance.</p>",
 
-    limits: {
-      maxImages: 10,
-      maxVideos: 1
+  price: 7200000,
+  area: 2,
+  unit: "acre",
+
+  address: "NH 73, Tumkur District, Karnataka",
+  location: {
+    type: "Point",
+    coordinates: [77.101872, 13.340219]
+  },
+
+  builder: BUILDER_ID,
+
+  images: [
+    { url: "/Farmland-Ownership.jpg", alt: "Managed farm plots Tumkur" }
+  ],
+
+  amenities: ["water", "road", "security"],
+  tags: ["managed-farms", "weekend-home"],
+
+  seoTitle: "Managed Farm Plots Near Tumkur",
+  seoDescription: "Professionally managed farm plots near Tumkur.",
+
+  legal: {
+    landType: "Agricultural",
+    documentsClear: true,
+    ownershipHistoryYears: 50
+  },
+
+  idealFor: ["weekend-home"],
+  facing: "East",
+  waterSource: ["borewell"],
+  roadType: "Tar Road",
+  electricityAvailability: true,
+
+  packageSnapshot: {
+    packageId: BASIC_PACKAGE_ID,
+    name: "Basic",
+    visibility: {
+      priorityRank: 15,
+      showOnHomepage: false,
+      featured: false
     },
+    permissions: {
+      showVideo: false,
+      showContact: false,
+      showExactLocation: false
+    },
+    limits: { maxImages: 3 },
+    expiresAt: FAR_FUTURE
+  },
 
-    features: {
-      videoAllowed: true,
+  status: "published"
+},{
+  title: "Fertile Agricultural Land in Hassan",
+  slug: "fertile-agricultural-land-hassan",
+  description: "<p>6 acre fertile agricultural land suitable for mixed farming.</p>",
+
+  price: 27000000,
+  area: 6,
+  unit: "acre",
+
+  address: "Belur Road, Hassan District, Karnataka",
+  location: {
+    type: "Point",
+    coordinates: [76.099432, 13.006814]
+  },
+
+  builder: BUILDER_ID,
+
+  images: [
+    { url: "/Farmland-Ownership.jpg", alt: "Fertile land in Hassan" }
+  ],
+
+  amenities: ["borewell", "road"],
+  tags: ["fertile-soil", "investment"],
+
+  seoTitle: "Agricultural Land for Sale in Hassan",
+  seoDescription: "6 acre fertile agricultural land in Hassan district.",
+
+  legal: {
+    landType: "Agricultural",
+    documentsClear: true,
+    ownershipHistoryYears: 65
+  },
+
+  idealFor: ["farming", "investment"],
+  facing: "North",
+  waterSource: ["borewell"],
+  roadType: "Tar Road",
+  electricityAvailability: true,
+
+  packageSnapshot: {
+    packageId: BASIC_PACKAGE_ID,
+    name: "Basic",
+    visibility: {
+      priorityRank: 20,
+      showOnHomepage: false,
+      featured: false
+    },
+    permissions: {
+      showVideo: false,
+      showContact: false,
+      showExactLocation: false
+    },
+    limits: { maxImages: 3 },
+    expiresAt: FAR_FUTURE
+  },
+
+  status: "published"
+},{
+  title: "Organic Farmland Near KRS Dam",
+  slug: "organic-farmland-near-krs-dam",
+  description: "<p>4.5 acre organic farmland close to KRS dam with canal water.</p>",
+
+  price: 22000000,
+  area: 4.5,
+  unit: "acre",
+
+  address: "KRS Backwaters Road, Mandya District, Karnataka",
+  location: {
+    type: "Point",
+    coordinates: [76.572345, 12.424892]
+  },
+
+  builder: BUILDER_ID,
+
+  images: [
+    { url: "/Farmland-Ownership.jpg", alt: "Organic farmland near KRS" }
+  ],
+
+  amenities: ["canal-water", "electricity", "road"],
+  facilities: ["security"],
+
+  listingType: ["featured"],
+  tags: ["organic", "investment", "canal-water"],
+
+  seoTitle: "Organic Farmland Near KRS Dam",
+  seoDescription: "4.5 acre organic farmland with canal water near KRS dam.",
+
+  highlights: [
+    "Canal irrigation",
+    "High appreciation zone"
+  ],
+
+  legal: {
+    landType: "Agricultural",
+    documentsClear: true,
+    ownershipHistoryYears: 75
+  },
+
+  idealFor: ["organic-farming", "investment"],
+  facing: "East",
+  waterSource: ["canal"],
+  roadType: "Tar Road",
+  electricityAvailability: true,
+
+  packageSnapshot: {
+    packageId: PREMIUM_PACKAGE_ID,
+    name: "Premium",
+    visibility: {
+      priorityRank: 85,
+      showOnHomepage: false,
+      featured: true
+    },
+    permissions: {
+      showVideo: true,
       showContact: true,
-      showExactLocation: true,
-      showDocuments: true,
-      analyticsEnabled: true
+      showExactLocation: true
     },
+    limits: { maxImages: 10 },
+    expiresAt: FAR_FUTURE
+  },
 
+  status: "published"
+},{
+  title: "Palm Grove Retreat",
+  slug: "palm-grove-retreat-udupi",
+  description: "<p>Coconut plantation near coastal belt.</p>",
+
+  price: 9800000,
+  area: 3,
+
+  address: "Coastal Belt Road, Udupi, Karnataka",
+  location: {
+    type: "Point",
+    coordinates: [74.742142, 13.340881]
+  },
+
+  builder: BUILDER_ID,
+
+  images: [
+    { url: "/Farmland-Ownership.jpg", alt: "Palm grove retreat" }
+  ],
+
+  amenities: ["water", "electricity"],
+  tags: ["coconut", "coastal"],
+
+  seoTitle: "Palm Grove Coconut Plantation",
+  seoDescription: "Coconut plantation farmland in Udupi.",
+
+  legal: {
+    landType: "Agricultural",
+    documentsClear: true,
+    ownershipHistoryYears: 90
+  },
+
+  idealFor: ["plantation"],
+  facing: "West",
+  waterSource: ["open-well"],
+  roadType: "Tar Road",
+  electricityAvailability: true,
+
+  packageSnapshot: {
+    packageId: BASIC_PACKAGE_ID,
+    name: "Basic",
+    visibility: {
+      priorityRank: 0,
+      showOnHomepage: false,
+      featured: false
+    },
+    permissions: {
+      showVideo: false,
+      showContact: false,
+      showExactLocation: false
+    },
+    limits: { maxImages: 3 },
+    expiresAt: FAR_FUTURE
+  },
+
+  status: "published"
+},
+{
+  title: "Green Horizon Estate",
+  slug: "green-horizon-estate-chikkaballapur",
+  description: "<p>4 acre red soil farmland suitable for plantation.</p>",
+
+  price: 12500000,
+  area: 4,
+
+  address: "Hillview Panchayat, Chikkaballapur, Karnataka",
+  location: {
+    type: "Point",
+    coordinates: [77.730401, 13.42608]
+  },
+
+  builder: BUILDER_ID,
+
+  images: [
+    { url: "/Farmland-Ownership.jpg", alt: "Green horizon estate" }
+  ],
+
+  amenities: ["water", "road"],
+  tags: ["plantation-ready", "red-soil"],
+
+  seoTitle: "Green Horizon Estate Farmland",
+  seoDescription: "Fertile red soil farmland in Chikkaballapur.",
+
+  legal: {
+    landType: "Agricultural",
+    documentsClear: true,
+    ownershipHistoryYears: 80
+  },
+
+  idealFor: ["plantation"],
+  facing: "North",
+  waterSource: ["borewell"],
+  roadType: "Mud Road",
+  electricityAvailability: false,
+
+  packageSnapshot: {
+    packageId: BASIC_PACKAGE_ID,
+    name: "Basic",
+    visibility: {
+      priorityRank: 10,
+      showOnHomepage: false,
+      featured: false
+    },
+    permissions: {
+      showVideo: false,
+      showContact: false,
+      showExactLocation: false
+    },
+    limits: { maxImages: 3 },
+    expiresAt: FAR_FUTURE
+  },
+
+  status: "published"
+},{
+  title: "Sunny River Farm in Mandya",
+  slug: "sunny-river-farm-mandya",
+  description: "<p>2.5 acre organic farmland near river belt in Mandya.</p>",
+
+  price: 8500000,
+  area: 2.5,
+  unit: "acre",
+
+  address: "Green Valley, Mandya District, Karnataka",
+  location: {
+    type: "Point",
+    coordinates: [76.894600, 12.523800]
+  },
+
+  builder: BUILDER_ID,
+
+  images: [
+    { url: "/Farmland-Ownership.jpg", alt: "Sunny river farm" }
+  ],
+
+  amenities: ["water", "electricity", "road"],
+  facilities: ["farm-management"],
+
+  listingType: ["trending"],
+  tags: ["river-view", "organic", "investment"],
+
+  seoTitle: "Sunny River Farm for Sale in Mandya",
+  seoDescription: "Organic farmland with river access in Mandya.",
+
+  highlights: ["Organic-ready land", "Good resale value"],
+
+  legal: {
+    landType: "Agricultural",
+    documentsClear: true,
+    ownershipHistoryYears: 100
+  },
+
+  idealFor: ["organic-farming", "investment"],
+  facing: "East",
+  waterSource: ["canal"],
+  roadType: "Tar Road",
+  electricityAvailability: true,
+
+  packageSnapshot: {
+    packageId: PREMIUM_PACKAGE_ID,
+    name: "Premium",
+    visibility: {
+      priorityRank: 90,
+      showOnHomepage: false,
+      featured: true
+    },
+    permissions: {
+      showVideo: true,
+      showContact: true,
+      showExactLocation: true
+    },
+    limits: { maxImages: 10 },
+    expiresAt: FAR_FUTURE
+  },
+
+  status: "published"
+},{
+  title: "Beautiful Riverside Farmland in Mysore",
+  slug: "beautiful-riverside-farmland-in-mysore",
+  description: "<p>5-acre fertile farmland with river access, borewell and tar road.</p>",
+
+  price: 25000000,
+  area: 5,
+  unit: "acre",
+
+  address: "Near Nanjangud Road, Mysore District, Karnataka",
+  location: {
+    type: "Point",
+    coordinates: [76.894684, 12.523731]
+  },
+
+  builder: BUILDER_ID,
+
+  images: [
+    {
+      url: "/Farmland-Ownership.jpg",
+      alt: "Riverside farmland"
+    }
+  ],
+
+  videos: [
+    { url: "https://www.youtube.com/watch?v=y1F0qpSlhgk", provider: "youtube" }
+  ],
+
+  amenities: ["borewell", "electricity", "tar-road", "fencing"],
+  facilities: ["farm-house", "security"],
+
+  listingType: ["featured"],
+  tags: ["river-view", "organic", "investment"],
+
+  seoTitle: "5 Acre Riverside Farmland for Sale in Mysore",
+  seoDescription: "Premium 5 acre agricultural land with river access in Mysore.",
+
+  highlights: [
+    "Clear ownership documents",
+    "Year-round water source",
+    "30ft tar road access"
+  ],
+
+  nearby: [
+    { label: "Mysore City", distance: "25 km" }
+  ],
+
+  legal: {
+    landType: "Agricultural",
+    documentsClear: true,
+    ownershipHistoryYears: 80
+  },
+
+  idealFor: ["organic-farming", "investment"],
+  facing: "East",
+  waterSource: ["borewell", "river"],
+  roadType: "Tar Road",
+  electricityAvailability: true,
+
+  packageSnapshot: {
+    packageId: PREMIUM_PACKAGE_ID,
+    name: "Premium",
     visibility: {
       priorityRank: 100,
       showOnHomepage: true,
       featured: true
+    },
+    permissions: {
+      showVideo: true,
+      showContact: true,
+      showExactLocation: true
+    },
+    limits: { maxImages: 10 },
+    expiresAt: FAR_FUTURE
+  },
+
+  status: "published"
+}
+
+
+
+
+
+
+  ],
+
+  bookings: [
+    {
+      userEmail: 'alice@example.com',
+      propertySlug: 'sunny-river-farm-mandya',
+      preferredDate: new Date('2026-01-10T09:00:00Z'),
+      preferredTime: 'Morning',
+      status: 'confirmed',
+      adminProposedDate: new Date('2026-01-12T11:00:00Z'),
+      adminProposedTime: '11:00 AM',
+      respondedAt: new Date('2026-01-05T10:30:00Z')
+    },
+    {
+      userEmail: 'bob@example.com',
+      propertySlug: 'green-horizon-estate-chikkaballapur',
+      preferredDate: new Date('2026-01-15T10:00:00Z'),
+      preferredTime: 'Forenoon',
+      status: 'pending'
     }
-  }
-],
+  ],
 
-properties: [
-  {
-    title: 'Sunny River Farm',
-    slug: 'sunny-river-farm-mandya',
-
-    description: SPP_DESCRIPTION_HTML,
-
-    seoTitle: 'Sunny River Farm for Sale in Mandya | Organic Farmland',
-    seoDescription:
-      '2.5 acre organic farmland in Mandya with water source and road access. Ideal for farming and long-term investment.',
-
-    price: 8500000,
-    area: 2.5,
-    unit: 'acre',
-
-    address: 'Green Valley, Mandya District, Karnataka',
-
-    location: {
-      type: 'Point',
-      coordinates: [76.894684, 12.523731]
-    },
-
-    masterPlan: {
-      url: 'https://via.placeholder.com/1400x900.png?text=Sunny+River+Farm+Master+Plan'
-    },
-
-    descriptionFile: {
-      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
-    },
-
-    listingType: ['featured', 'trending'],
-
-    highlights: [
-      'Clear title & ownership documents',
-      'Year-round water source',
-      'Motorable road access',
-      'Ideal for organic farming'
-    ],
-
-    nearby: [
-      { label: 'Mandya Town', distance: '8 km' },
-      { label: 'NH-275 Highway', distance: '3 km' }
-    ],
-
-    amenities: ['water', 'electricity', 'road', 'fencing'],
-    facilities: ['Farm management support', 'On-site caretaker'],
-    waterSource: ['Borewell', 'Canal'],
-
-    legal: {
-      landType: 'Agricultural',
-      documentsClear: true,
-      ownershipHistoryYears: 100
-    },
-
-    idealFor: ['Organic farming', 'Long-term investment'],
-
-    status: 'published',
-
-    images: [{ url: '/Farmland-Ownership.jpg' }],
-
-    videos: [
-      { url: 'https://www.youtube.com/watch?v=example1', provider: 'youtube' }
-    ],
-
-    packageSnapshot: PREMIUM_PACKAGE
-  },
-
-  {
-    title: 'Green Horizon Estate',
-    slug: 'green-horizon-estate-chikkaballapur',
-
-    description: 'Spacious agricultural land with fertile red soil.',
-
-    seoTitle: 'Green Horizon Estate Farmland in Chikkaballapur',
-    seoDescription:
-      '4 acre fertile agricultural land in Chikkaballapur with fencing and borewell.',
-
-    price: 12500000,
-    area: 4,
-    unit: 'acre',
-
-    address: 'Hillview Panchayat, Chikkaballapur',
-
-    location: {
-      type: 'Point',
-      coordinates: [77.730401, 13.42608]
-    },
-
-    masterPlan: {
-      url: 'https://via.placeholder.com/1400x900.png?text=Green+Horizon+Estate+Master+Plan'
-    },
-
-    descriptionFile: {
-      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
-    },
-
-    listingType: ['featured'],
-
-    highlights: [
-      'Fertile red soil',
-      'Clear boundary fencing',
-      'Good road connectivity'
-    ],
-
-    amenities: ['water', 'road', 'fencing'],
-    facilities: ['Caretaker support'],
-    waterSource: ['Borewell'],
-
-    legal: {
-      landType: 'Agricultural',
-      documentsClear: true,
-      ownershipHistoryYears: 80
-    },
-
-    idealFor: ['Plantation', 'Investment'],
-
-    status: 'published',
-
-    images: [{ url: '/Farmland-Ownership.jpg' }],
-
-    videos: [
-      { url: 'https://www.youtube.com/watch?v=example2', provider: 'youtube' }
-    ],
-
-    packageSnapshot: PREMIUM_PACKAGE
-  },
-
-  {
-    title: 'Hillside Orchard',
-    slug: 'hillside-orchard-anantapur',
-
-    description: 'Established orchard land with gentle slope.',
-
-    seoTitle: 'Hillside Orchard Land for Sale in Anantapur',
-    seoDescription:
-      '3.2 acre orchard land in Anantapur with fencing and seasonal water source.',
-
-    price: 12000000,
-    area: 3.2,
-    unit: 'acre',
-
-    address: 'Hillside Estate, Anantapur',
-
-    location: {
-      type: 'Point',
-      coordinates: [77.595406, 14.685564]
-    },
-
-    masterPlan: {
-      url: 'https://via.placeholder.com/1400x900.png?text=Hillside+Orchard+Master+Plan'
-    },
-
-    descriptionFile: {
-      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
-    },
-
-    listingType: ['trending'],
-
-    highlights: [
-      'Established fruit orchard',
-      'Natural slope for drainage',
-      'Internal fencing'
-    ],
-
-    amenities: ['fencing'],
-    facilities: ['Maintenance support'],
-    waterSource: ['Rainwater'],
-
-    legal: {
-      landType: 'Agricultural',
-      documentsClear: true,
-      ownershipHistoryYears: 60
-    },
-
-    idealFor: ['Orchard farming'],
-
-    status: 'published',
-
-    images: [{ url: '/Farmland-Ownership.jpg' }],
-
-    packageSnapshot: BASIC_PACKAGE
-  },
-
-  {
-    title: 'Palm Grove Retreat',
-    slug: 'palm-grove-retreat-udupi',
-
-    description: 'Coconut plantation with internal roads.',
-
-    seoTitle: 'Palm Grove Coconut Plantation in Udupi',
-    seoDescription:
-      '3 acre coconut plantation near Udupi with electricity and internal roads.',
-
-    price: 9800000,
-    area: 3,
-    unit: 'acre',
-
-    address: 'Coastal Belt Road, Udupi',
-
-    location: {
-      type: 'Point',
-      coordinates: [74.742142, 13.340881]
-    },
-
-    masterPlan: {
-      url: 'https://via.placeholder.com/1400x900.png?text=Palm+Grove+Retreat+Master+Plan'
-    },
-
-    descriptionFile: {
-      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
-    },
-
-    listingType: ['featured'],
-
-    highlights: [
-      'Established coconut trees',
-      'Electricity connection',
-      'Good internal roads'
-    ],
-
-    amenities: ['water', 'electricity', 'road'],
-    facilities: ['Farm supervision'],
-    waterSource: ['Open well'],
-
-    legal: {
-      landType: 'Agricultural',
-      documentsClear: true,
-      ownershipHistoryYears: 90
-    },
-
-    idealFor: ['Plantation', 'Passive income'],
-
-    status: 'published',
-
-    images: [{ url: '/Farmland-Ownership.jpg' }],
-
-    videos: [
-      { url: 'https://www.youtube.com/watch?v=example3', provider: 'youtube' }
-    ],
-
-    packageSnapshot: PREMIUM_PACKAGE
-  },
-
-  {
-    title: 'Forest Edge Plantation',
-    slug: 'forest-edge-plantation-kadapa',
-
-    description: 'Plantation land bordering reserve forest.',
-
-    seoTitle: 'Forest Edge Plantation Land in Kadapa',
-    seoDescription:
-      '5 acre plantation land near forest belt in Kadapa with natural water flow.',
-
-    price: 14500000,
-    area: 5,
-    unit: 'acre',
-
-    address: 'Forest Border Zone, Kadapa',
-
-    location: {
-      type: 'Point',
-      coordinates: [78.822, 14.475]
-    },
-
-    masterPlan: {
-      url: 'https://via.placeholder.com/1400x900.png?text=Forest+Edge+Plantation+Master+Plan'
-    },
-
-    descriptionFile: {
-      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
-    },
-
-    listingType: ['featured', 'trending'],
-
-    highlights: [
-      'Forest-facing land',
-      'Natural water flow',
-      'High long-term appreciation'
-    ],
-
-    amenities: ['fencing'],
-    facilities: ['Security support'],
-    waterSource: ['Stream'],
-
-    legal: {
-      landType: 'Agricultural',
-      documentsClear: true,
-      ownershipHistoryYears: 120
-    },
-
-    idealFor: ['Plantation', 'Long-term holding'],
-
-    status: 'published',
-
-    images: [{ url: '/Farmland-Ownership.jpg' }],
-
-    videos: [
-      { url: 'https://www.youtube.com/watch?v=example4', provider: 'youtube' }
-    ],
-
-    packageSnapshot: PREMIUM_PACKAGE
-  },
-
-  {
-    title: 'Canal Side Holdings',
-    slug: 'canal-side-holdings-kurnool',
-
-    description: 'Productive farmland adjacent to irrigation canal.',
-
-    seoTitle: 'Canal Side Farmland for Sale in Kurnool',
-    seoDescription:
-      '3.5 acre irrigated farmland in Kurnool next to canal with road access.',
-
-    price: 11000000,
-    area: 3.5,
-    unit: 'acre',
-
-    address: 'Canal Bank, Kurnool',
-
-    location: {
-      type: 'Point',
-      coordinates: [78.0498, 15.824]
-    },
-
-    masterPlan: {
-      url: 'https://via.placeholder.com/1400x900.png?text=Canal+Side+Holdings+Master+Plan'
-    },
-
-    descriptionFile: {
-      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
-    },
-
-    listingType: ['featured'],
-
-    highlights: [
-      'Canal irrigation',
-      'Fertile soil',
-      'Easy road access'
-    ],
-
-    amenities: ['road'],
-    facilities: ['Water management support'],
-    waterSource: ['Canal'],
-
-    legal: {
-      landType: 'Agricultural',
-      documentsClear: true,
-      ownershipHistoryYears: 70
-    },
-
-    idealFor: ['Commercial farming'],
-
-    status: 'published',
-
-    images: [{ url: '/Farmland-Ownership.jpg' }],
-
-    videos: [
-      { url: 'https://www.youtube.com/watch?v=example5', provider: 'youtube' }
-    ],
-
-    packageSnapshot: PREMIUM_PACKAGE
-  },
-
-  {
-    title: 'Village Core Farmland',
-    slug: 'village-core-farmland-ramanagara',
-
-    description: 'Accessible farmland within village limits.',
-
-    seoTitle: 'Village Core Farmland in Ramanagara',
-    seoDescription:
-      '1.8 acre farmland within village limits in Ramanagara with utilities.',
-
-    price: 6800000,
-    area: 1.8,
-    unit: 'acre',
-
-    address: 'Main Village Street, Ramanagara',
-
-    location: {
-      type: 'Point',
-      coordinates: [77.28176, 12.72031]
-    },
-
-    masterPlan: {
-      url: 'https://via.placeholder.com/1400x900.png?text=Village+Core+Farmland+Master+Plan'
-    },
-
-    descriptionFile: {
-      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
-    },
-
-    listingType: ['trending'],
-
-    highlights: [
-      'Inside village limits',
-      'Electricity available',
-      'Good resale potential'
-    ],
-
-    amenities: ['water', 'electricity', 'road'],
-    facilities: ['Local caretaker'],
-    waterSource: ['Borewell'],
-
-    legal: {
-      landType: 'Agricultural',
-      documentsClear: true,
-      ownershipHistoryYears: 50
-    },
-
-    idealFor: ['Small farming', 'Weekend farming'],
-
-    status: 'published',
-
-    images: [{ url: '/Farmland-Ownership.jpg' }],
-
-    packageSnapshot: BASIC_PACKAGE
-  }
-],
-
-
-
-
-
-
-  bookings: [],
   favorites: [],
 
   messages: [
     {
-      subject: 'Inquiry about availability',
-      content: 'Is the Sunny River Farm available for immediate purchase?'
+      bookingRef: 'sunny-river-farm-mandya|alice@example.com',
+      fromEmail: 'alice@example.com',
+      toRole: 'admin',
+      content: 'I would like to visit the property sometime next week morning.'
     },
     {
-      subject: 'Request visit',
-      content: 'I want to schedule a site visit next week morning.'
+      bookingRef: 'sunny-river-farm-mandya|alice@example.com',
+      fromRole: 'admin',
+      toEmail: 'alice@example.com',
+      content: 'Sure. Visit confirmed for 12 Jan at 11:00 AM.'
+    },
+    {
+      bookingRef: 'green-horizon-estate-chikkaballapur|bob@example.com',
+      fromEmail: 'bob@example.com',
+      toRole: 'admin',
+      content: 'Is it possible to schedule a site visit next week?'
     }
   ],
-
   /* ====================== BLOGS (UPDATED) ====================== */
 
   blogs: [

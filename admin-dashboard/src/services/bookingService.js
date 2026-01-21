@@ -11,6 +11,9 @@ import api from './apiClient';
 function create(payload) {
   return api.post('/bookings', payload).then(r => r.data);
 }
+function respond(id, data) {
+  return api.patch(`/bookings/${id}/respond`, data);
+}
 
 function list(params = {}) {
   return api.get('/bookings', { params }).then(r => r.data);
@@ -24,4 +27,4 @@ function update(id, body) {
   return api.put(`/bookings/${id}`, body).then(r => r.data);
 }
 
-export default { create, list, get, update };
+export default { create, list, get, update, respond };

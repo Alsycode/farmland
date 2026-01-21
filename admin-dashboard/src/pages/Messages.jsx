@@ -1,29 +1,36 @@
 // path: src/pages/Messages.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import messageService from '../services/messageService';
 import { useAuth } from '../context/AuthContext';
 
 /**
  * Messages page:
  * - Inbox / Sent toggle
- * - Send new message form (toUserId or propertyId)
+ * - Send new message form
+ * - Reply support
  * - Mark read and delete
  */
 
 export default function Messages() {
   const { user } = useAuth();
+
   const [box, setBox] = useState('inbox');
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
+
   const [recipientId, setRecipientId] = useState('');
   const [propertyId, setPropertyId] = useState('');
   const [subject, setSubject] = useState('');
   const [content, setContent] = useState('');
 
+  const subjectRef = useRef(null);
+
   useEffect(() => {
     fetchMessages();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [box]);
+
+  /* ================= API ================= */
 
   async function fetchMessages() {
     setLoading(true);
@@ -40,10 +47,12 @@ export default function Messages() {
 
   async function sendMessage(e) {
     e.preventDefault();
+
     if (!recipientId && !propertyId) {
       alert('Provide recipient user ID or property ID');
       return;
     }
+
     try {
       const payload = {
         toUserId: recipientId || undefined,
@@ -51,12 +60,13 @@ export default function Messages() {
         subject,
         content
       };
+
       const res = await messageService.send(payload);
       if (res.ok) {
-        setSubject('');
-        setContent('');
         setRecipientId('');
         setPropertyId('');
+        setSubject('');
+        setContent('');
         setBox('inbox');
         fetchMessages();
       } else {
@@ -86,7 +96,24 @@ export default function Messages() {
     }
   }
 
-  /* ================= neumorphism helpers ================= */
+  /* ================= REPLY LOGIC ================= */
+
+  function replyToMessage(m) {
+    const otherUser =
+      box === 'inbox' ? m.from : m.to;
+
+    if (!otherUser?._id) {
+      alert('Cannot determine recipient');
+      return;
+    }
+
+    setRecipientId(otherUser._id);
+    setPropertyId('');
+    setSubject(m.subject ? `Re: ${m.subject}` : '');
+    setTimeout(() => subjectRef.current?.focus(), 0);
+  }
+
+  /* ================= UI HELPERS ================= */
 
   const card =
     "bg-[#1e2229] rounded-2xl p-5 " +
@@ -104,31 +131,24 @@ export default function Messages() {
 
   const label = "text-xs text-gray-400 mb-1 block";
 
+  /* ================= RENDER ================= */
+
   return (
     <div className="text-gray-200 space-y-6">
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-semibold">Messages</h2>
         <div className="flex gap-2">
           <button
             onClick={() => setBox('inbox')}
-            className={
-              btn +
-              (box === 'inbox'
-                ? ' text-indigo-400'
-                : ' text-gray-400')
-            }
+            className={btn + (box === 'inbox' ? ' text-indigo-400' : ' text-gray-400')}
           >
             Inbox
           </button>
           <button
             onClick={() => setBox('sent')}
-            className={
-              btn +
-              (box === 'sent'
-                ? ' text-indigo-400'
-                : ' text-gray-400')
-            }
+            className={btn + (box === 'sent' ? ' text-indigo-400' : ' text-gray-400')}
           >
             Sent
           </button>
@@ -137,6 +157,7 @@ export default function Messages() {
 
       {/* Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
         {/* Message list */}
         <div className={"lg:col-span-2 " + card}>
           {loading ? (
@@ -148,10 +169,7 @@ export default function Messages() {
               {items.map((m) => (
                 <li
                   key={m._id}
-                  className={
-                    "rounded-xl p-4 " +
-                    "shadow-[inset_4px_4px_8px_#14161a,inset_-4px_-4px_8px_#242a32]"
-                  }
+                  className="rounded-xl p-4 shadow-[inset_4px_4px_8px_#14161a,inset_-4px_-4px_8px_#242a32]"
                 >
                   <div className="flex justify-between gap-4">
                     <div className="space-y-1">
@@ -162,15 +180,20 @@ export default function Messages() {
                         From: {m.from?.name || m.from?.email} — To:{' '}
                         {m.to?.name || m.to?.email}
                       </div>
-                      <div className="text-sm mt-2">
-                        {m.content}
-                      </div>
+                      <div className="text-sm mt-2">{m.content}</div>
                       <div className="text-xs text-gray-500 mt-2">
                         {new Date(m.createdAt).toLocaleString()}
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-2">
+                      <button
+                        onClick={() => replyToMessage(m)}
+                        className={btn + " text-indigo-400"}
+                      >
+                        Reply
+                      </button>
+
                       {!m.read && box === 'inbox' && (
                         <button
                           onClick={() => markRead(m._id)}
@@ -179,6 +202,7 @@ export default function Messages() {
                           Mark read
                         </button>
                       )}
+
                       <button
                         onClick={() => removeMessage(m._id)}
                         className={btn + " text-red-400"}
@@ -196,30 +220,36 @@ export default function Messages() {
         {/* New message */}
         <div className={card}>
           <h3 className="font-semibold mb-4">New message</h3>
+
+          {recipientId && (
+            <div className="text-xs text-indigo-400 mb-3">
+              Replying to selected user
+            </div>
+          )}
+
           <form onSubmit={sendMessage} className="space-y-4">
             <div>
-              <label className={label}>To user id (optional)</label>
+              <label className={label}>To user id</label>
               <input
                 value={recipientId}
                 onChange={(e) => setRecipientId(e.target.value)}
                 className={inset + " w-full"}
-                placeholder="User ObjectId"
               />
             </div>
 
             <div>
-              <label className={label}>Or property id (optional)</label>
+              <label className={label}>Or property id</label>
               <input
                 value={propertyId}
                 onChange={(e) => setPropertyId(e.target.value)}
                 className={inset + " w-full"}
-                placeholder="Property ObjectId"
               />
             </div>
 
             <div>
               <label className={label}>Subject</label>
               <input
+                ref={subjectRef}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 className={inset + " w-full"}
@@ -236,10 +266,7 @@ export default function Messages() {
               />
             </div>
 
-            <button
-              type="submit"
-              className={btn + " text-indigo-400"}
-            >
+            <button type="submit" className={btn + " text-indigo-400"}>
               Send
             </button>
           </form>

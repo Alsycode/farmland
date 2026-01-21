@@ -1,105 +1,124 @@
-// 🌿 Neumorphic Footer — earthy shadows only (no white highlights)
 import React from "react";
+import { Link } from "react-router-dom";
 import {
-  FaFacebookF,
-  FaInstagram,
-  FaLinkedinIn,
-  FaYoutube
-} from "react-icons/fa";
-import { FiMail, FiPhone, FiMapPin } from "react-icons/fi";
+  Facebook,
+  Twitter,
+  Instagram,
+  Linkedin,
+  ArrowUp,
+  Apple,
+  Play
+} from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#eef2df] pt-20 pb-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
-
-        {/* MAIN FOOTER CARD */}
-        <div
-          className="
-            rounded-3xl p-12
-            bg-[#eef2df]
-            shadow-[10px_10px_22px_rgba(163,175,147,0.55)]
-          "
-        >
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-14">
-
-            {/* LEFT CONTENT */}
-            <div className="md:col-span-7 space-y-6">
-              <h3 className="text-2xl font-semibold text-[#2f3a2f]">
-                MyFarmland
-              </h3>
-
-              <p className="max-w-xl text-sm leading-relaxed text-[#5f6f5f]">
-                A calm, transparent platform for discovering verified farmland,
-                estates, and long-term land investments — without noise or
-                intermediaries.
-              </p>
-
-              <ul className="space-y-3 text-sm text-[#4f5f4f]">
-                <li>• Verified, farmland-only listings</li>
-                <li>• Zero brokerage & direct owner access</li>
-                <li>• Secure communication & visit scheduling</li>
-                <li>• Designed for long-term value seekers</li>
-              </ul>
+    <footer className="bg-[#ecfdf5] pt-24 pb-5">
+      <div className="mx-auto  px-4">
+        <div className="rounded-[32px] bg-[#1d533f] px-10 py-14 text-white relative">
+          
+          {/* TOP BAR */}
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            {/* Logo */}
+            <div className="text-2xl font-semibold tracking-tight">
+              MyFarmland
             </div>
 
-            {/* RIGHT CONTENT */}
-            <div className="md:col-span-5 space-y-8">
-
-              {/* SOCIAL */}
-              <div>
-                <h4 className="text-lg font-medium text-[#2f3a2f]">
-                  Connect with us
-                </h4>
-
-                <div className="flex gap-4 mt-4 flex-wrap">
-                  {[FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube].map(
-                    (Icon, i) => (
-                      <button
-                        key={i}
-                        className="
-                          w-11 h-11 rounded-full
-                          flex items-center justify-center
-                          bg-[#eef2df] text-[#4f5f4f]
-                          shadow-[4px_4px_10px_rgba(163,175,147,0.6)]
-                          hover:shadow-[inset_3px_3px_6px_rgba(163,175,147,0.55)]
-                          transition
-                        "
-                      >
-                        <Icon size={16} />
-                      </button>
-                    )
-                  )}
-                </div>
-              </div>
-
-              {/* CONTACT */}
-              <div className="space-y-4 text-sm text-[#4f5f4f]">
-                <div className="flex items-start gap-3">
-                  <FiPhone className="mt-1 text-[#6b7a5e]" />
-                  <span>+91 90367 73900</span>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <FiMail className="mt-1 text-[#6b7a5e]" />
-                  <span>myfarmland6@gmail.com</span>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <FiMapPin className="mt-1 text-[#6b7a5e]" />
-                  <span>
-                    Bengaluru Urban, Karnataka – 562125
-                  </span>
-                </div>
-              </div>
+            {/* Social */}
+            <div className="flex items-center gap-4 text-sm text-white/80">
+              <span>Follow Us</span>
+              <Facebook size={16} className="hover:text-white cursor-pointer" />
+              <Twitter size={16} className="hover:text-white cursor-pointer" />
+              <Instagram size={16} className="hover:text-white cursor-pointer" />
+              <Linkedin size={16} className="hover:text-white cursor-pointer" />
             </div>
-
           </div>
-        </div>
 
-        {/* COPYRIGHT */}
-        <div className="mt-12 text-center text-xs text-[#6b7a5e]">
-          © {new Date().getFullYear()} MyFarmland — All rights reserved
+          {/* DIVIDER */}
+          <div className="my-10 h-px w-full bg-white/15" />
+
+          {/* MAIN GRID */}
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6 text-sm">
+
+            {/* SUBSCRIBE */}
+            <div className="space-y-4 lg:col-span-2">
+              <h4 className="font-medium text-white/70">Subscribe</h4>
+
+              <div className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2">
+                <input
+                  type="email"
+                  placeholder="Your e-mail"
+                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-white/50"
+                />
+                <button className="rounded-full bg-white px-4 py-1 text-xs font-medium text-[#1d533f]">
+                  Send →
+                </button>
+              </div>
+
+              <p className="text-xs text-white/60 max-w-xs">
+                Subscribe to our newsletter to receive our weekly feed.
+              </p>
+            </div>
+
+            {/* DISCOVER */}
+            <div className="space-y-3">
+              <h4 className="font-medium text-white/70">Discover</h4>
+              {["Bangalore", "Mysuru", "Mandya", "Coorg", "Chikkamagaluru", "Hassan"].map(
+                (city) => (
+                  <p key={city} className="text-white/90">{city}</p>
+                )
+              )}
+            </div>
+
+            {/* QUICK LINKS */}
+            <div className="space-y-3">
+              <h4 className="font-medium text-white/70">Quick Links</h4>
+              <Link className="block text-white/90" to="/about">About</Link>
+              <Link className="block text-white/90" to="/contact">Contact</Link>
+              <Link className="block text-white/90" to="/blogs">Blog</Link>
+              <Link className="block text-white/90" to="/pricing">Pricing Plans</Link>
+              <Link className="block text-white/90" to="/privacy">Privacy Policy</Link>
+              <Link className="block text-white/90" to="/terms-and-conditions">
+                Terms & Conditions
+              </Link>
+            </div>
+
+            {/* CONTACT */}
+            <div className="space-y-3">
+              <h4 className="font-medium text-white/70">Contact Us</h4>
+              <p className="text-white/90">hi@myfarmland.com</p>
+              <p className="text-white/90">+91 98765 43210</p>
+            </div>
+
+            {/* ADDRESS */}
+            <div className="space-y-3">
+              <h4 className="font-medium text-white/70">Our Address</h4>
+              <p className="text-white/90">
+                2nd Floor, Green Park Road<br />
+                Bengaluru, Karnataka
+              </p>
+            </div>
+
+
+      
+          </div>
+
+          {/* BOTTOM */}
+          <div className="mt-14 border-t border-white/15 pt-6 text-center text-xs text-white/60">
+            © {new Date().getFullYear()} MyFarmland. All rights reserved.
+          </div>
+
+          {/* SCROLL TO TOP */}
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="
+              absolute bottom-6 right-6
+              w-10 h-10 rounded-full
+              flex items-center justify-center
+              bg-white/10 hover:bg-white/20
+            "
+          >
+            <ArrowUp size={16} />
+          </button>
         </div>
       </div>
     </footer>

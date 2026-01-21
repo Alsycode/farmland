@@ -1,34 +1,89 @@
-// path: src/components/Pagination.jsx
-import React from 'react';
+// src/components/Pagination.jsx
+import React from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-/**
- * Simple pagination control.
- * Props:
- *  - page, totalPages, onPageChange
- */
-export default function Pagination({ page = 1, totalPages = 1, onPageChange }) {
-  if (totalPages <= 1) return null;
-
-  const pages = [];
-  // compact pagination: show up to 5 pages
-  const start = Math.max(1, page - 2);
-  const end = Math.min(totalPages, start + 4);
-
-  for (let i = start; i <= end; i++) pages.push(i);
+export default function Pagination({
+  current = 2,
+  total = 20,
+  onChange,
+}) {
+  const pages = Array.from({ length: total }, (_, i) => i + 1);
 
   return (
-    <div className="flex items-center gap-2 mt-4">
-      <button disabled={page <= 1} onClick={() => onPageChange(page - 1)} className="px-3 py-1 bg-gray-100 rounded disabled:opacity-50">Prev</button>
-      {pages.map(p => (
+    <nav
+      className="flex items-center justify-center gap-2 pt-16"
+      aria-label="Pagination"
+    >
+      {/* PREV */}
+      <button
+        onClick={() => onChange?.(Math.max(current - 1, 1))}
+        className="
+          h-10 w-10 rounded-full
+          flex items-center justify-center
+          border border-gray-200
+          text-gray-600
+          hover:bg-gray-100
+          transition
+        "
+        aria-label="Previous page"
+      >
+        <ChevronLeft size={18} />
+      </button>
+
+      {/* PAGE NUMBERS */}
+      {pages.slice(0, 5).map((page) => (
         <button
-          key={p}
-          onClick={() => onPageChange(p)}
-          className={`px-3 py-1 rounded ${p === page ? 'bg-indigo-600 text-white' : 'bg-white border'}`}
+          key={page}
+          onClick={() => onChange?.(page)}
+          className={`
+            h-10 w-10 rounded-full
+            text-sm font-medium
+            transition
+            ${
+              page === current
+                ? "bg-[#1d533f] text-white shadow-md"
+                : "text-gray-700 hover:bg-gray-100"
+            }
+          `}
+          aria-current={page === current ? "page" : undefined}
         >
-          {p}
+          {page}
         </button>
       ))}
-      <button disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} className="px-3 py-1 bg-gray-100 rounded disabled:opacity-50">Next</button>
-    </div>
+
+      {/* ELLIPSIS */}
+      {total > 5 && (
+        <span className="px-2 text-gray-400">…</span>
+      )}
+
+      {/* LAST */}
+      <button
+        onClick={() => onChange?.(total)}
+        className="
+          h-10 w-10 rounded-full
+          text-sm font-medium
+          text-gray-700
+          hover:bg-gray-100
+        "
+      >
+        {total}
+      </button>
+
+      {/* NEXT */}
+      <button
+        onClick={() => onChange?.(Math.min(current + 1, total))}
+        className="
+          h-10 w-10 rounded-full
+          flex items-center justify-center
+          border border-gray-200
+          text-gray-600
+          hover:bg-gray-100
+          transition
+        "
+        aria-label="Next page"
+      >
+        <ChevronRight size={18} />
+      </button>
+    </nav>
   );
 }

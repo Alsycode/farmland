@@ -11,7 +11,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const path = require('path');
-
+const builderRoutes  = require("./routes/builderRoutes")
 dotenv.config();
 
 const { requestLogger } = require('./middleware/requestLogger');
@@ -23,6 +23,7 @@ const routes = require('./routes');
 const blogRoutes = require('./routes/blogRoutes');
 const propertyRoutes = require("./routes/propertyRoutes") 
 const packageRoutes = require("./routes/packageRoutes")
+const contactRoutes = require("./routes/contactRoutes")
 function createApp() {
   const app = express();
 
@@ -82,6 +83,8 @@ app.use(cors({
 app.use('/api/blogs', blogRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/packages', packageRoutes);
+app.use('/api/builders', builderRoutes);
+app.use("/api/contact",contactRoutes)
   // Root redirect
   app.get('/', (req, res) => res.redirect('/api/healthz'));
 

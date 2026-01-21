@@ -1,3 +1,5 @@
+// src/scripts/seed.js
+
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -12,7 +14,7 @@ const Booking = require('../models/Booking');
 const Favorite = require('../models/Favorite');
 const Message = require('../models/Message');
 const Blog = require('../models/Blog');
-const Package = require('../models/Package'); // ✅ use PascalCase model
+const Package = require('../models/Package');
 
 async function seed() {
   try {
@@ -25,7 +27,7 @@ async function seed() {
 
     await connectDB();
 
-    // ✅ also drop packages collection
+    // Drop all relevant collections to start fresh
     await dropCollectionsIfExist([
       'users',
       'properties',
@@ -36,7 +38,7 @@ async function seed() {
       'packages'
     ]);
 
-    // Users
+    // =============== USERS ===============
     console.log('Creating users...');
     const createdUsers = [];
     for (const u of seedData.users) {
@@ -51,118 +53,163 @@ async function seed() {
       console.log(`Created user ${user.email} (${user.role})`);
     }
 
-    const alice =
-      createdUsers.find(x => x.email === 'alice@example.com') ||
-      createdUsers[2];
-    const manager =
-      createdUsers.find(x => x.role === 'manager') || createdUsers[1];
+    const alice = createdUsers.find(x => x.email === 'alice@example.com');
+    const bob = createdUsers.find(x => x.email === 'bob@example.com');
+    const manager = createdUsers.find(x => x.role === 'manager');
+    const admin = createdUsers.find(x => x.role === 'admin');
 
-    // Properties
+    // =============== PACKAGES ===============
+    console.log('Creating packages...');
+    // Remove any _id from seedData.packages so MongoDB generates fresh ones
+    const packagesToInsert = seedData.packages.map(pkg => {
+      const { _id, ...rest } = pkg; // strip _id if present
+      return rest;
+    });
+
+    const createdPackages = await Package.insertMany(packagesToInsert);
+    const basicPackage = createdPackages.find(p => p.name === 'Basic');
+    const premiumPackage = createdPackages.find(p => p.name === 'Premium');
+
+    console.log(`Created ${createdPackages.length} fresh packages`);
+
+    // =============== PROPERTIES ===============
     console.log('Creating properties...');
     const createdProps = [];
-    for (let i = 0; i < seedData.properties.length; i += 1) {
+
+    for (let i = 0; i < seedData.properties.length; i++) {
       const p = seedData.properties[i];
-      const owner = i === 0 ? alice : manager;
+
+      // Alternate owners (Alice and Manager)
+      const owner = i % 2 === 0 ? alice : manager;
+
+      // Determine which package to use based on the snapshot name in seed data
+      const isPremium = p.packageSnapshot.name === 'Premium';
+      const pkg = isPremium ? premiumPackage : basicPackage;
+
+      if (!pkg) {
+        console.warn(`Package not found for property ${p.title}, skipping...`);
+        continue;
+      }
 
       const prop = new Property({
         ...p,
-        owner: owner._id,
-        status: 'published'
+        builder: p.builder,
+        status: 'published',
+        // Override packageSnapshot with real package data and fresh _id
+        packageSnapshot: {
+          packageId: pkg._id,
+          remindersSent: p.packageSnapshot.remindersSent || {},s
+          name: pkg.name,
+          visibility: pkg.visibility,
+          permissions: pkg.permissions,
+          limits: pkg.limits,
+          expiresAt: p.packageSnapshot.expiresAt // preserve the expiresAt from seed
+        }
       });
 
       await prop.save();
       createdProps.push(prop);
-      console.log(`Created property ${prop.title} (owner: ${owner.email})`);
+      console.log(`Created property "${prop.title}" (owner: ${owner.email}, package: ${pkg.name})`);
     }
 
-    // ✅ Packages
-    if (Array.isArray(seedData.packages) && seedData.packages.length) {
-      console.log('Creating packages...');
-      await Package.insertMany(seedData.packages);
-      console.log(`Created ${seedData.packages.length} packages`);
-    } else {
-      console.log('No packages array found in seedData; skipping package seeding.');
-    }
+    // =============== BOOKINGS ===============
+    console.log('Creating bookings...');
+    if (seedData.bookings && seedData.bookings.length > 0 && createdProps.length > 0) {
+      for (const b of seedData.bookings) {
+        const user = createdUsers.find(u => u.email === b.userEmail);
+        const property = createdProps.find(p => p.slug === b.propertySlug);
 
-    // Booking
-    const bob =
-      createdUsers.find(x => x.email === 'bob@example.com') ||
-      createdUsers.find(
-        u => u.role === 'user' && u.email !== 'alice@example.com'
-      );
-
-    if (bob && createdProps.length) {
-      const booking = new Booking({
-        property: createdProps[0]._id,
-        user: bob._id,
-        preferredDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        preferredTime: '10:00 AM',
-        message: 'I would like to schedule a visit next week.',
-        status: 'pending'
-      });
-      await booking.save();
-      console.log(`Created booking by ${bob.email} for property ${createdProps[0].title}`);
-    }
-
-    // Favorite
-    if (alice && createdProps[1]) {
-      const fav = new Favorite({
-        property: createdProps[1]._id,
-        user: alice._id
-      });
-      await fav.save();
-      console.log(`${alice.email} favorited ${createdProps[1].title}`);
-    }
-
-    // Messages
-    console.log('Creating messages...');
-    if (bob && alice && createdProps[0] && seedData.messages[0]) {
-      const m1 = new Message({
-        from: bob._id,
-        to: alice._id,
-        property: createdProps[0]._id,
-        subject: seedData.messages[0].subject,
-        content: seedData.messages[0].content
-      });
-      await m1.save();
-      console.log(`Message created from ${bob.email} -> ${alice.email}`);
-    }
-
-    if (alice && manager && seedData.messages[1]) {
-      const m2 = new Message({
-        from: alice._id,
-        to: manager._id,
-        subject: seedData.messages[1].subject,
-        content: seedData.messages[1].content
-      });
-      await m2.save();
-      console.log(`Message created from ${alice.email} -> ${manager.email}`);
-    }
-
-    // Blogs
-    console.log('Creating blogs...');
-    const createdBlogs = [];
-    if (Array.isArray(seedData.blogs)) {
-      for (const b of seedData.blogs) {
-        const blog = new Blog(b);
-        await blog.save();
-        createdBlogs.push(blog);
-        console.log(`Created blog "${blog.title}" with slug "${blog.slug}"`);
+        if (user && property) {
+          const booking = new Booking({
+            property: property._id,
+            user: user._id,
+            preferredDate: b.preferredDate,
+            preferredTime: b.preferredTime,
+            status: b.status || 'pending',
+            adminProposedDate: b.adminProposedDate,
+            adminProposedTime: b.adminProposedTime,
+            respondedAt: b.respondedAt
+          });
+          await booking.save();
+          console.log(`Created booking for ${user.email} on property ${property.title}`);
+        } else {
+          console.warn(`Skipping booking: user or property not found for ${b.userEmail}/${b.propertySlug}`);
+        }
       }
-    } else {
-      console.log('No blogs array found in seedData; skipping blog seeding.');
     }
 
-    console.log('Seeding complete. Disconnecting...');
+    // =============== FAVORITES ===============
+    console.log('Creating favorites...');
+    if (seedData.favorites && seedData.favorites.length > 0) {
+      for (const f of seedData.favorites) {
+        const user = createdUsers.find(u => u.email === f.userEmail);
+        const property = createdProps.find(p => p.slug === f.propertySlug);
+
+        if (user && property) {
+          const favorite = new Favorite({
+            user: user._id,
+            property: property._id
+          });
+          await favorite.save();
+          console.log(`${user.email} favorited ${property.title}`);
+        }
+      }
+    }
+
+    // =============== MESSAGES ===============
+    console.log('Creating messages...');
+    if (seedData.messages && seedData.messages.length > 0) {
+      for (const m of seedData.messages) {
+        let fromUser, toUser;
+
+        if (m.fromEmail) {
+          fromUser = createdUsers.find(u => u.email === m.fromEmail);
+        } else if (m.fromRole) {
+          fromUser = createdUsers.find(u => u.role === m.fromRole);
+        }
+
+        if (m.toEmail) {
+          toUser = createdUsers.find(u => u.email === m.toEmail);
+        } else if (m.toRole) {
+          toUser = createdUsers.find(u => u.role === m.toRole);
+        }
+
+        const property = createdProps.find(p => m.bookingRef && p.slug.includes(m.bookingRef.split('|')[0]));
+
+        if (fromUser && toUser) {
+          const message = new Message({
+            from: fromUser._id,
+            to: toUser._id,
+            property: property?._id,
+            content: m.content
+          });
+          await message.save();
+          console.log(`Message from ${fromUser.email} to ${toUser.email}`);
+        }
+      }
+    }
+
+    // =============== BLOGS ===============
+    console.log('Creating blogs...');
+    if (Array.isArray(seedData.blogs) && seedData.blogs.length > 0) {
+      for (const b of seedData.blogs) {
+        const blog = new Blog({
+          ...b,
+          author: admin?._id || createdUsers[0]._id // assign to admin or first user
+        });
+        await blog.save();
+        console.log(`Created blog "${blog.title}"`);
+      }
+    }
+
+    console.log('\n🌱 Seeding completed successfully!');
+    console.log('All data is fresh with new package IDs and correct permissions.');
+    console.log('You can now start the server with: npm run dev');
+
     await mongoose.disconnect();
-    console.log('Disconnected. You can now run the server (npm run dev).');
-    console.log('Seeded users:');
-    createdUsers.forEach(u =>
-      console.log(`- ${u.email} / password: (check env or default)`)
-    );
     process.exit(0);
   } catch (err) {
-    console.error('Seed error', err);
+    console.error('❌ Seeding failed:', err);
     process.exit(1);
   }
 }

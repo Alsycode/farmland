@@ -8,6 +8,77 @@ const { validationResult } = require('express-validator');
  * List users with pagination and optional role / active filters.
  * Query: page, limit, role, isActive, q (name/email fuzzy)
  */
+
+exports.getUserDetails = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    /* ================= USER ================= */
+
+    const user = await User.findById(id)
+      .select('-password -refreshTokens');
+
+    if (!user) {
+      return res.status(404).json({ ok: false, error: 'User not found' });
+    }
+
+    /* ================= RELATED DATA ================= */
+
+    const [bookings, favorites] = await Promise.all([
+      Booking.find({ user: id })
+        .populate('property', 'title price address')
+        .sort({ createdAt: -1 }),
+
+      require('../models/Favorite')
+        .find({ user: id })
+        .populate('property', 'title price address')
+        .sort({ createdAt: -1 })
+    ]);
+
+    const Message = require('../models/Message');
+
+    const messages = await Message.find({
+      $or: [{ from: id }, { to: id }]
+    }).sort({ createdAt: -1 });
+
+    /* ================= DERIVED STATS ================= */
+
+    const stats = {
+      visitsRequested: bookings.length,
+
+      upcomingVisits: bookings.filter(
+        b => b.status === 'confirmed' && b.preferredDate > new Date()
+      ).length,
+
+      favoritesCount: favorites.length,
+
+      unreadMessages: messages.filter(
+        m => m.to?.toString() === id && !m.read
+      ).length,
+
+      lastActivityAt:
+        bookings[0]?.createdAt ||
+        favorites[0]?.createdAt ||
+        messages[0]?.createdAt ||
+        user.createdAt
+    };
+
+    /* ================= RESPONSE ================= */
+
+    return res.json({
+      ok: true,
+      user,
+      stats,
+      bookings: bookings.slice(0, 10),
+      favorites: favorites.slice(0, 10),
+      messages: messages.slice(0, 10)
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
 exports.listUsers = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, role, isActive, q } = req.query;

@@ -1,4 +1,4 @@
-import React from "react";
+aimport React from "react";
 import { FaHome, FaLeaf, FaSearch } from "react-icons/fa";
 import { FiMail } from "react-icons/fi";
 import AboutFeatureCard from "../components/AboutFeatureCard";

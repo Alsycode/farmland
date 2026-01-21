@@ -1,10 +1,13 @@
 // path: src/pages/Users.jsx
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import adminService from '../services/adminService';
 import { useAuth } from '../context/AuthContext';
 
 export default function Users() {
   const { user: me } = useAuth();
+  const navigate = useNavigate();
+
   const [items, setItems] = useState([]);
   const [meta, setMeta] = useState(null);
   const [page, setPage] = useState(1);
@@ -100,7 +103,7 @@ export default function Users() {
         </div>
       </div>
 
-      {/* Table container */}
+      {/* Table */}
       <div className={card}>
         {loading ? (
           <div className="text-gray-400">Loading…</div>
@@ -122,14 +125,24 @@ export default function Users() {
 
               <tbody className="divide-y divide-[#14161a]">
                 {items.map(u => (
-                  <tr key={u._id} className="hover:bg-[#181b20]">
+                  <tr
+                    key={u._id}
+                    className="hover:bg-[#181b20] cursor-pointer"
+                    onClick={() => navigate(`/admin/users/${u._id}`)}
+                  >
                     <td className="py-3 px-2">{u.name}</td>
                     <td className="py-3 px-2 text-gray-300">{u.email}</td>
 
-                    <td className="py-3 px-2">
+                    {/* ROLE */}
+                    <td
+                      className="py-3 px-2"
+                      onClick={e => e.stopPropagation()}
+                    >
                       <select
                         value={u.role}
-                        onChange={(e) => changeRole(u._id, e.target.value)}
+                        onChange={(e) =>
+                          changeRole(u._id, e.target.value)
+                        }
                         disabled={savingId === u._id}
                         className={inset + " text-gray-200 bg-transparent"}
                       >
@@ -139,14 +152,20 @@ export default function Users() {
                       </select>
                     </td>
 
-                    <td className="py-3 px-2">
+                    {/* ACTIVE */}
+                    <td
+                      className="py-3 px-2"
+                      onClick={e => e.stopPropagation()}
+                    >
                       <button
                         onClick={() => toggleActive(u._id, u.isActive)}
                         disabled={savingId === u._id}
                         className={
                           inset +
                           " text-xs " +
-                          (u.isActive ? "text-emerald-400" : "text-gray-400")
+                          (u.isActive
+                            ? "text-emerald-400"
+                            : "text-gray-400")
                         }
                       >
                         {u.isActive ? 'Active' : 'Inactive'}
@@ -157,7 +176,11 @@ export default function Users() {
                       {new Date(u.createdAt).toLocaleDateString()}
                     </td>
 
-                    <td className="py-3 px-2">
+                    {/* DELETE */}
+                    <td
+                      className="py-3 px-2"
+                      onClick={e => e.stopPropagation()}
+                    >
                       <button
                         onClick={() => removeUser(u._id)}
                         disabled={savingId === u._id}

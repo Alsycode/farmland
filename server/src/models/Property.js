@@ -1,6 +1,6 @@
 // path: src/models/Property.js
 const mongoose = require('mongoose');
-
+const Builder = require("../models/Builder")
 /* ================= GEO ================= */
 
 const GeoSchema = new mongoose.Schema(
@@ -32,13 +32,21 @@ const PropertySchema = new mongoose.Schema(
 
     /* ===== FILE-BASED CONTENT ===== */
 
-    masterPlan: {
-      url: { type: String, trim: true } // image URL (jpg/png/webp)
-    },
+ masterPlan: {
+  url: { type: String, trim: true },
+  key: { type: String },
+  filename: { type: String },
+  mimetype: { type: String },
+  size: { type: Number }
+},
 
-    descriptionFile: {
-      url: { type: String, trim: true } // PDF brochure / legal description
-    },
+descriptionFile: {
+  url: { type: String, trim: true },
+  key: { type: String },
+  filename: { type: String },
+  mimetype: { type: String },
+  size: { type: Number }
+},
 
     price: { type: Number, required: true },
     area: { type: Number },
@@ -46,11 +54,11 @@ const PropertySchema = new mongoose.Schema(
 
     address: { type: String, required: true },
     location: GeoSchema,
-
-    owner: {
+ builder: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
+      ref: 'Builder',
+      required: true,
+      index: true,
     },
 
     /* ===== MEDIA ===== */
@@ -64,11 +72,20 @@ const PropertySchema = new mongoose.Schema(
       }
     ],
 
+    /* ===== NEW: VIDEOS (USED ONLY IF PACKAGE ALLOWS) ===== */
+
+    videos: [
+      {
+        url: { type: String, trim: true },
+        provider: { type: String, trim: true } // youtube / vimeo
+      }
+    ],
+
     /* ===== CLASSIFICATION ===== */
 
     amenities: [{ type: String }],
 
-    facilities: [{ type: String }], // NEW (similar to amenities)
+    facilities: [{ type: String }],
 
     listingType: {
       type: [{ type: String, enum: ['trending', 'featured', 'upcoming'] }],
@@ -123,6 +140,45 @@ const PropertySchema = new mongoose.Schema(
 
     roadType: { type: String, trim: true },
     electricityAvailability: { type: Boolean },
+
+    /* ===== NEW: PACKAGE SNAPSHOT ===== */
+
+    packageSnapshot: {
+      packageId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Package',
+        required: true
+      },
+
+      name: {
+        type: String,
+        required: true // Basic / Premium
+      },
+remindersSent: {
+    fiveDay: { type: Boolean, default: false },
+    oneDay: { type: Boolean, default: false }
+  },
+      visibility: {
+        priorityRank: { type: Number, default: 0 },
+        showOnHomepage: { type: Boolean, default: false },
+        featured: { type: Boolean, default: false }
+      },
+
+      permissions: {
+        showVideo: { type: Boolean, default: false },
+        showContact: { type: Boolean, default: false },
+        showExactLocation: { type: Boolean, default: false }
+      },
+
+      limits: {
+        maxImages: { type: Number, default: 3 }
+      },
+
+      expiresAt: {
+        type: Date,
+        required: true
+      }
+    },
 
     /* ===== STATUS ===== */
 

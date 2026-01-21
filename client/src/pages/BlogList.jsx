@@ -5,6 +5,7 @@ import SidebarAd from "../components/SidebarAd";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { Link } from "react-router-dom";
+import Breadcrumbs from "../components/Breadcrumbs";
 
 export default function BlogList() {
   const [query, setQuery] = useState("");
@@ -26,9 +27,28 @@ export default function BlogList() {
         <div className="grid grid-cols-12 gap-8">
           {/* left column - posts list */}
           <div className="col-span-12 lg:col-span-8">
-            <div className="mb-6">
-              <h2 className="text-4xl font-extrabold text-[#0f172a]">Blog</h2>
-            </div>
+            <header
+    className="
+      pt-24
+      pb-12
+      border-b border-emerald-100
+      bg-gradient-to-b from-emerald-50 to-[#f8fafc]
+      rounded-b-3xl
+    "
+  >
+    <div className="max-w-3xl">
+      <Breadcrumbs />
+
+      <h1 className="mt-6 text-3xl sm:text-4xl font-semibold text-emerald-900">
+        Blog & Insights
+      </h1>
+
+      <p className="mt-3 text-sm text-emerald-700/80 leading-relaxed">
+        Articles, insights, and updates on farmland investment,
+        agriculture trends, and rural property markets.
+      </p>
+    </div>
+  </header>
 
             <div className="bg-white rounded-xl p-6 shadow-sm">
               {/* Render list */}

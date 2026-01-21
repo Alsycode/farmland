@@ -1,78 +1,152 @@
 // path: src/components/Sidebar.jsx
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 
-export default function Sidebar({ onLinkClick }) {
-  const { user } = useAuth();
+// Assuming you have an Icon component (e.g. from lucide-react, heroicons, etc.)
+// If not, you can replace with simple text or install lucide-react
+import { 
+  Home, 
+  Building, 
+  Users, 
+  DollarSign, 
+  BarChart3, 
+  MessageSquare, 
+  Heart, 
+  Calendar, 
+  FileText,
+  Settings
+} from 'lucide-react'; // ← install: npm install lucide-react
 
-  const common = [
-    { to: '/dashboard', label: 'Dashboard' },
-    { to: '/properties', label: 'Properties' },
-    { to: '/bookings', label: 'Bookings' },
-    { to: '/favorites', label: 'Favorites' },
-    { to: '/messages', label: 'Messages' },
-  ];
+const menuItems = [
+  {
+    path: '/dashboard',
+    label: 'Dashboard',
+    icon: Home
+  },
+  {
+    label: 'Properties',
+    icon: Building,
+    subItems: [
+      { path: '/properties', label: 'All Properties' },
+      { path: '/properties/pending', label: 'Pending Approval' },
+      // You can add more later, e.g. '/properties/featured'
+    ]
+  },
+  {
+    label: 'Builders',
+    icon: Users,
+    subItems: [
+      { path: '/builders', label: 'All Builders' },
+      { path: '/builders/pending', label: 'Pending Verification' },
+    ]
+  },
+  {
+    path: '/packages',
+    label: 'Packages & Revenue',
+    icon: DollarSign
+  },
+  {
+    path: '/analytics',
+    label: 'Analytics',
+    icon: BarChart3
+  },
+  {
+    path: '/messages',
+    label: 'Messages',
+    icon: MessageSquare
+  },
+  {
+    path: '/favorites',
+    label: 'Favorites',
+    icon: Heart
+  },
+  {
+    path: '/bookings',
+    label: 'Bookings',
+    icon: Calendar
+  },
+  {
+    label: 'Content',
+    icon: FileText,
+    subItems: [
+      { path: '/blogs', label: 'Blog Posts' },
+      // { path: '/pages', label: 'Static Pages' }, // optional
+    ]
+  },
 
-  const adminLinks = [
-    { to: '/admin/users', label: 'Users' },
-    { to: '/analytics', label: 'Analytics' },
-  ];
+];
 
-  const managerLinks = [{ to: '/analytics', label: 'Analytics' }];
-
-  const links = [...common];
-  if (user?.role === 'admin') links.push(...adminLinks);
-  else if (user?.role === 'manager') links.push(...managerLinks);
-
+function Sidebar({ onLinkClick }) {
   return (
-    <aside
-      className="
-        h-full w-64 flex flex-col
-        bg-[#181b20]
-        shadow-[6px_0_12px_#14161a,-6px_0_12px_#242a32]
-        text-gray-200
-      "
-    >
-      {/* Header */}
-      <div className="p-6">
-        <h2 className="text-lg font-semibold tracking-wide">
+    <div className="w-64 h-screen bg-[#1e2229] border-r border-gray-800 flex flex-col overflow-y-auto">
+      {/* Logo / Brand */}
+      <div className="p-6 border-b border-gray-800">
+        <h1 className="text-xl font-bold text-white">
           Farmland Admin
-        </h2>
+        </h1>
+        <p className="text-xs text-gray-400 mt-1">Management Panel</p>
       </div>
 
       {/* Navigation */}
-      <nav className="px-4 flex-1 overflow-y-auto">
-        <ul className="space-y-3">
-          {links.map((l) => (
-            <li key={l.to}>
+      <nav className="flex-1 px-3 py-6">
+        {menuItems.map((item) => (
+          <div key={item.label || item.path} className="mb-2">
+            {/* Section Header (for groups with subitems) */}
+            {item.subItems ? (
+              <>
+                <div className="flex items-center px-4 py-2 text-gray-400 text-xs uppercase tracking-wider font-semibold">
+                  {item.icon && <item.icon size={16} className="mr-2" />}
+                  {item.label}
+                </div>
+
+                <div className="space-y-1">
+                  {item.subItems.map((sub) => (
+                    <NavLink
+                      key={sub.path}
+                      to={sub.path}
+                      className={({ isActive }) =>
+                        `flex items-center px-6 py-2.5 text-sm rounded-lg transition-colors ${
+                          isActive
+                            ? 'bg-[#2a323c] text-white font-medium'
+                            : 'text-gray-300 hover:bg-[#242a32] hover:text-gray-100'
+                        }`
+                      }
+                      onClick={onLinkClick}
+                    >
+                      {sub.label}
+                    </NavLink>
+                  ))}
+                </div>
+              </>
+            ) : (
+              /* Regular top-level item */
               <NavLink
-                to={l.to}
-                onClick={onLinkClick}
+                to={item.path}
                 className={({ isActive }) =>
-                  `
-                  block px-4 py-2 rounded-xl text-sm transition-all
-                  ${
+                  `flex items-center px-4 py-3 rounded-lg transition-colors ${
                     isActive
-                      ? `
-                        text-amber-400
-                        shadow-[inset_4px_4px_8px_#14161a,inset_-4px_-4px_8px_#242a32]
-                      `
-                      : `
-                        text-gray-300
-                        shadow-[4px_4px_8px_#14161a,-4px_-4px_8px_#242a32]
-                        hover:text-gray-100
-                      `
-                  }
-                  `
+                      ? 'bg-[#2a323c] text-white font-medium'
+                      : 'text-gray-300 hover:bg-[#242a32] hover:text-gray-100'
+                  }`
                 }
+                onClick={onLinkClick}
               >
-                {l.label}
+                {item.icon && <item.icon size={18} className="mr-3" />}
+                {item.label}
               </NavLink>
-            </li>
-          ))}
-        </ul>
+            )}
+          </div>
+        ))}
       </nav>
-    </aside>
+
+      {/* Footer / User info (optional) */}
+      <div className="p-4 border-t border-gray-800 mt-auto">
+        <div className="text-xs text-gray-400">
+          © {new Date().getFullYear()} Farmland Platform
+        </div>
+      </div>
+    </div>
   );
 }
+
+export default Sidebar;

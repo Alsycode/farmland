@@ -2,9 +2,8 @@ import React from 'react';
 
 /**
  * Terms & Conditions Page
- * - Professional spacing with dividers between sections
- * - Bold numbered titles with horizontal lines
- * - Adequate spacing for readability
+ * Redesign aligned with Explore / Listing pages
+ * Philosophy: Organic minimalism, calm farmland theme, premium legal layout
  */
 
 const TERMS_HTML = `
@@ -38,7 +37,7 @@ const TERMS_HTML = `
     <ul class="content-list">
       <li>Users must exercise caution and due diligence when engaging with other users.</li>
       <li>Compliance with all applicable laws and regulations is the sole responsibility of the user.</li>
-      <li>myFarmland Pvt. Ltd. is not liable for any financial, legal, or transactional obligations between users, including buyers, sellers, licensors, or licensees.</li>
+      <li>myFarmland Pvt. Ltd. is not liable for any financial, legal, or transactional obligations between users.</li>
     </ul>
   </div>
 
@@ -46,9 +45,8 @@ const TERMS_HTML = `
     <h2 class="section-title">3. Zero-Brokerage Policy</h2>
     <div class="divider"></div>
     <p class="content">
-      myFarmland Pvt. Ltd. adheres to a zero-brokerage model. However, we do not
-      measure the financial capability of users or validate the legality of transactions
-      undertaken on the platform.
+      myFarmland Pvt. Ltd. follows a zero-brokerage model. However, we do not evaluate
+      financial capability or legality of transactions conducted on the platform.
     </p>
   </div>
 
@@ -56,12 +54,10 @@ const TERMS_HTML = `
     <h2 class="section-title">4. Limitation of Liability</h2>
     <div class="divider"></div>
     <ul class="content-list">
-      <li>No liability for errors, omissions, delays, interruptions, or inaccuracies.</li>
-      <li>No responsibility for technical issues such as network or server failures.</li>
+      <li>No liability for errors, delays, interruptions, or inaccuracies.</li>
+      <li>No responsibility for network, server, or technical failures.</li>
       <li>No liability for damages arising from use of the platform.</li>
-      <li>Users must comply with all applicable laws when using systems or services.</li>
-      <li>No responsibility for disclosure or misuse of user information, whether intentional or inadvertent.</li>
-      <li>No guarantee that the platform or linked websites are free from viruses or harmful components.</li>
+      <li>No guarantee of virus-free systems or third-party links.</li>
     </ul>
   </div>
 
@@ -69,27 +65,27 @@ const TERMS_HTML = `
     <h2 class="section-title">5. User-Generated Content</h2>
     <div class="divider"></div>
     <ul class="content-list">
-      <li>The platform does not control or guarantee the accuracy or legality of user-generated content.</li>
-      <li>Users assume full responsibility for their interactions, postings, and communications on the platform.</li>
+      <li>myFarmland Pvt. Ltd. does not control user-generated content.</li>
+      <li>Users assume full responsibility for postings and communications.</li>
     </ul>
   </div>
 
   <div class="section">
-    <h2 class="section-title">6. Transactions and Relationships</h2>
+    <h2 class="section-title">6. Transactions & Relationships</h2>
     <div class="divider"></div>
     <ul class="content-list">
-      <li>myFarmland Pvt. Ltd. does not act as an intermediary.</li>
+      <li>No intermediary role assumed by myFarmland Pvt. Ltd.</li>
       <li>No guarantee of transaction completion.</li>
-      <li>Users are solely responsible for verifying authenticity of other parties.</li>
+      <li>Users must independently verify other parties.</li>
     </ul>
   </div>
 
   <div class="section">
-    <h2 class="section-title">7. Privacy and Security</h2>
+    <h2 class="section-title">7. Privacy & Security</h2>
     <div class="divider"></div>
     <ul class="content-list">
-      <li>myFarmland Pvt. Ltd. is committed to protecting user privacy but does not guarantee against unauthorized access or regulatory disclosures.</li>
-      <li>Users are advised to safeguard their personal and financial information.</li>
+      <li>Reasonable measures are taken to protect user data.</li>
+      <li>No absolute guarantee against unauthorized access.</li>
     </ul>
   </div>
 
@@ -97,9 +93,8 @@ const TERMS_HTML = `
     <h2 class="section-title">8. No Warranty</h2>
     <div class="divider"></div>
     <p class="content">
-      The platform and services are provided "as-is" without warranties of any kind.
-      myFarmland Pvt. Ltd. does not guarantee uninterrupted service or absence
-      of harmful components.
+      Services are provided on an “as-is” basis without warranties of any kind,
+      including uninterrupted availability.
     </p>
   </div>
 
@@ -107,18 +102,16 @@ const TERMS_HTML = `
     <h2 class="section-title">9. Intellectual Property</h2>
     <div class="divider"></div>
     <ul class="content-list">
-      <li>All content, design, and functionality are the intellectual property of myFarmland Pvt. Ltd.</li>
-      <li>Unauthorized use, duplication, or distribution is strictly prohibited.</li>
+      <li>All platform content is owned by myFarmland Pvt. Ltd.</li>
+      <li>Unauthorized use is strictly prohibited.</li>
     </ul>
   </div>
 
   <div class="section">
-    <h2 class="section-title">10. Modifications and Updates</h2>
+    <h2 class="section-title">10. Modifications</h2>
     <div class="divider"></div>
     <p class="content">
-      myFarmland Pvt. Ltd. reserves the right to modify or update these terms at
-      any time without prior notice. Continued use of the platform constitutes
-      acceptance of such changes.
+      Terms may be modified without prior notice. Continued use implies acceptance.
     </p>
   </div>
 
@@ -126,79 +119,106 @@ const TERMS_HTML = `
     <h2 class="section-title">11. Governing Law</h2>
     <div class="divider"></div>
     <p class="content">
-      These terms are governed by the laws of India. Any disputes shall be subject
-      to the exclusive jurisdiction of the courts in Bangalore, Karnataka.
+      Governed by Indian law. Jurisdiction lies with courts in Bangalore, Karnataka.
     </p>
   </div>
 
   <div class="section">
     <p class="closing">
-      By using myFarmland Pvt. Ltd., you acknowledge and agree to these terms
-      and conditions.
+      By using myFarmland Pvt. Ltd., you acknowledge and agree to these terms.
     </p>
   </div>
 `;
 
 export default function TermsAndConditions() {
   return (
-    <div className="bg-[#eef2df]">
+    <div className="bg-emerald-50">
+
       {/* HERO */}
       <section
-        className="relative h-[260px] flex items-end"
+        className="relative h-[300px] flex items-end"
         style={{
           backgroundImage: "url('/Farmland-Ownership.jpg')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
       >
-        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-emerald-900/60" />
         <div className="relative max-w-7xl mx-auto px-6 pb-10">
-          <p className="text-sm uppercase tracking-[0.2em] text-[#eef2df]/80">
-            Legal Information
+          <p className="text-xs uppercase tracking-[0.25em] text-emerald-100/80">
+            Legal & Compliance
           </p>
-          <h1 className="mt-2 text-4xl font-semibold text-[#eef2df]">
+          <h1 className="mt-2 text-4xl md:text-5xl font-semibold text-white">
             Terms & Conditions
           </h1>
         </div>
       </section>
 
       {/* CONTENT */}
-      <section className="py-14">
-        <div className="max-w-5xl mx-auto px-4">
+      <section className="py-16">
+        <div className="max-w-4xl mx-auto px-4">
           <div
             className="
-              bg-[#eef2df] rounded-3xl p-8 md:p-12
-              shadow-[6px_6px_14px_rgba(163,175,147,0.6)]
-              border border-[#6b7a5e]/30
+              bg-white rounded-3xl p-8 md:p-12
+              shadow-sm hover:shadow-md transition
+              border border-emerald-100
             "
           >
-            {/* Top meta row */}
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#6b7a5e]/20">
+            {/* META */}
+            <div className="mb-10 flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-emerald-100">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#3f4f3f]">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
                   myFarmland Pvt. Ltd.
                 </p>
-                <p className="mt-1 text-sm text-[#6b7a5e]">
+                <p className="mt-1 text-sm text-emerald-600">
                   Last updated: 18 December 2025
                 </p>
               </div>
-              <span className="inline-flex items-center rounded-full border border-[#6b7a5e]/50 px-3 py-1 text-xs font-medium text-[#3f4f3f] bg-[#eef2df] shadow-[3px_3px_6px_rgba(163,175,147,0.3)]">
+              <span className="
+                inline-flex items-center rounded-full
+                border border-emerald-200
+                px-4 py-1.5 text-xs font-medium
+                text-emerald-800 bg-emerald-50
+              ">
                 Legal · Terms of Use
               </span>
             </div>
 
-            {/* Styled legal content */}
+            {/* LEGAL CONTENT */}
             <div
               className="
-                prose prose-slate max-w-none space-y-0
-                [&_.section]:mb-8 [&_.section]:last:mb-0
-                [&_.section-title]:text-2xl [&_.section-title]:font-bold [&_.section-title]:text-[#2f3a2f] [&_.section-title]:mb-4 [&_.section-title]:mt-0
-                [&_.divider]:h-px [&_.divider]:w-full [&_.divider]:bg-gradient-to-r [&_.divider]:from-transparent [&_.divider]:via-[#6b7a5e]/30 [&_.divider]:to-transparent [&_.divider]:my-6
-                [&_.content]:text-lg [&_.content]:leading-relaxed [&_.content]:text-[#3f4f3f] [&_.content]:mb-4 [&_.content]:last:mb-0
-                [&_.content-list]:space-y-3 [&_.content-list]:mt-0 [&_.content-list]:mb-0
-                [&_.content-list_li]:text-lg [&_.content-list_li]:text-[#3f4f3f] [&_.content-list_li]:leading-relaxed [&_.content-list_li]:before:mr-3 [&_.content-list_li]:before:content-['•'] [&_.content-list_li]:before:text-[#6b7a5e]
-                [&_.intro]:text-lg [&_.intro]:font-medium [&_.intro]:text-[#3f4f3f] [&_.intro]:mb-8
-                [&_.closing]:mt-12 [&_.closing]:pt-8 [&_.closing]:text-lg [&_.closing]:font-semibold [&_.closing]:text-[#2f3a2f] [&_.closing]:border-t [&_.closing]:border-[#6b7a5e]/20
+                prose max-w-none
+                prose-p:my-0
+                [&_.section]:mb-10
+                [&_.section-title]:text-2xl
+                [&_.section-title]:font-semibold
+                [&_.section-title]:text-emerald-900
+                [&_.divider]:h-px
+                [&_.divider]:w-full
+                [&_.divider]:bg-gradient-to-r
+                [&_.divider]:from-transparent
+                [&_.divider]:via-emerald-200
+                [&_.divider]:to-transparent
+                [&_.divider]:my-5
+                [&_.content]:text-base
+                [&_.content]:leading-relaxed
+                [&_.content]:text-emerald-800
+                [&_.content-list]:space-y-3
+                [&_.content-list_li]:text-base
+                [&_.content-list_li]:text-emerald-800
+                [&_.content-list_li]:before:content-['•']
+                [&_.content-list_li]:before:mr-3
+                [&_.content-list_li]:before:text-emerald-500
+                [&_.intro]:text-lg
+                [&_.intro]:font-medium
+                [&_.intro]:text-emerald-900
+                [&_.closing]:mt-14
+                [&_.closing]:pt-8
+                [&_.closing]:border-t
+                [&_.closing]:border-emerald-100
+                [&_.closing]:text-lg
+                [&_.closing]:font-semibold
+                [&_.closing]:text-emerald-900
               "
             >
               <div dangerouslySetInnerHTML={{ __html: TERMS_HTML }} />
